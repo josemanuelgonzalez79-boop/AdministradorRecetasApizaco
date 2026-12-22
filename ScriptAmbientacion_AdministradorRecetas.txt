@@ -324,3 +324,21 @@ CREATE TABLE public.pb_recipes_position_cycles (
             )
         )
 );
+
+
+-- View: public.pb_recipes_position_summary
+
+-- DROP VIEW public.pb_recipes_position_summary;
+
+CREATE OR REPLACE VIEW public.pb_recipes_position_summary
+ AS
+ SELECT process_id,
+    visual_position AS "position",
+    count(*) FILTER (WHERE finished_at IS NOT NULL) AS cycles_completed,
+    sum(EXTRACT(epoch FROM finished_at - started_at)) FILTER (WHERE started_at IS NOT NULL AND finished_at IS NOT NULL) AS duration_seconds
+   FROM pb_recipes_position_cycles
+  GROUP BY process_id, visual_position;
+
+ALTER TABLE public.pb_recipes_position_summary
+    OWNER TO postgres;
+
