@@ -4,7 +4,7 @@ import { ReportePdfService } from './reporte-pdf.service';
 import { crearSeccionesBitacora } from './secciones-bitacora';
 import { mejorarEstiloReporteDisolucion } from './estilo-reporte-pdf';
 import { ReportMain, ReportConcItem, ReportPosItem } from '../../interfaces/ReporteIndividual';
-import { ReportLogItem } from '../../interfaces/ReporteBitacora';
+import { ReportLogItem, PositionCycleSummary } from '../../interfaces/ReporteBitacora';
 
 /** Mantiene el PDF existente, unifica posiciones y conserva la bitácora completa. */
 @Injectable({ providedIn: 'root' })
@@ -16,7 +16,8 @@ export class ReporteBitacoraPdfService {
     conc: ReportConcItem[],
     pos: ReportPosItem[],
     eventos: ReportLogItem[],
-    descargar = false
+    descargar = false,
+    positionSummary: PositionCycleSummary[] = []
   ): Promise<void> {
     const generador = (this.pdfActual as any).docOneDetailed;
     if (typeof generador !== 'function') {
@@ -38,7 +39,7 @@ export class ReporteBitacoraPdfService {
       throw new Error('No se encontró la tabla POSICIONES original; se canceló el PDF para evitar duplicados');
     }
 
-    const secciones = crearSeccionesBitacora(conc, pos, eventos);
+    const secciones = crearSeccionesBitacora(conc, pos, eventos, positionSummary);
     // El reporte base aún construye CONCENTRADOS y POSICIONES por separado.
     // Eliminamos POSICIONES primero para no alterar el índice de CONCENTRADOS.
     contenido.splice(indicePosiciones, 2);
@@ -228,3 +229,4 @@ export class ReporteBitacoraPdfService {
     }
   }
 }
+

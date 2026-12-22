@@ -3,6 +3,8 @@ package com.icap.controller;
 import com.icap.dto.ReporteBitacoraEvento;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,7 +15,7 @@ import java.util.Map;
 
 /**
  * Endpoint independiente: no altera el controlador existente ni el SCADA.
- * Solo publica los eventos realmente presentes en pb_recipes_progress.
+ * Publica el avance histórico y los ciclos capturados por SCADA.
  */
 @RestController
 @RequestMapping("api/v1/recetPrebatch")
@@ -24,6 +26,9 @@ public class ReporteBitacoraController {
 
     public record ReporteRequest(Integer processId) {}
 
+    public record ResumenPosicion(Integer position, Long cyclesCompleted, Double durationSeconds) {}
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @PostMapping("reportLog")
     public Map<String, Object> reporteBitacora(@RequestBody ReporteRequest request) {
         if (request == null || request.processId() == null || request.processId() <= 0) {
@@ -50,6 +55,44 @@ public class ReporteBitacoraController {
                 null   // durationSeconds: pendiente SCADA
             )
         );
-        return Map.of("data", eventos);
+        // Una fila por posición visual. La vista cuenta cada ciclo según su PK,
+        // incluso si otra posición de ejecución tiene el mismo cycle_number.
+        Map<String, Integer> params = Map.of("processId", request.processId());
+        List<ResumenPosicion> positionSummary = jdbc.query("""
+            SELECT "position", cycles_completed, duration_seconds
+            FROM public.pb_recipes_position_summary
+            WHERE process_id = :processId
+            ORDER BY "position"
+            """, params, (rs, rowNum) -> {
+                double seconds = rs.getDouble("duration_seconds");
+                Double duration = rs.wasNull() ? null : seconds;
+                return new ResumenPosicion(
+                    rs.getInt("position"), rs.getLong("cycles_completed"), duration
+                );
+            });
+
+        // Se separan las señales de ciclo de los registros de avance antiguos.
+        // Las señales son hechos independientes; no se asigna agua o meta sin evidencia.
+        List<ReporteBitacoraEvento> cycleEvents = jdbc.query("""
+            SELECT process_id, visual_position, cycle_number, unit_name,
+                   started_at AS event_time, 1 AS step, execution_position
+            FROM public.pb_recipes_position_cycles
+            WHERE process_id = :processId AND started_at IS NOT NULL
+            UNION ALL
+            SELECT process_id, visual_position, cycle_number, unit_name,
+                   finished_at AS event_time, 5 AS step, execution_position
+            FROM public.pb_recipes_position_cycles
+            WHERE process_id = :processId AND finished_at IS NOT NULL
+            ORDER BY event_time, execution_position, cycle_number, step
+            """, params, (rs, rowNum) -> new ReporteBitacoraEvento(
+                rs.getInt("process_id"), rs.getInt("visual_position"),
+                rs.getInt("step"), rs.getString("event_time"),
+                null, null, rs.getString("unit_name"), rs.getInt("cycle_number"),
+                null, null, null
+            ));
+
+        return Map.of("data", eventos, "positionSummary", positionSummary,
+                      "cycleEvents", cycleEvents);
     }
 }
+

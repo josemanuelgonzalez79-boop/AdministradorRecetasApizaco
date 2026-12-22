@@ -11,7 +11,7 @@ import { ReporteService } from '../procesos.service';
 import { MessageService } from 'primeng/api';
 import { ReportePdfService } from '../../../services/reporte-pdf.service';
 import { ReporteBitacoraPdfService } from '../../../services/reporte-bitacora-pdf.service';
-import { ReportLogItem } from '../../../../interfaces/ReporteBitacora';
+import { ReportLogItem, PositionCycleSummary } from '../../../../interfaces/ReporteBitacora';
 import { firstValueFrom } from 'rxjs';
 import {
   ReportConcItem,
@@ -254,7 +254,11 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
       const m2 = this.mapMain((main2 as any)?.data);
       const concItems = this.mapConc((conc2 as any)?.data);
       const posItems = this.mapPos((pos2 as any)?.data);
-      const bitacoraItems = this.mapBitacora((log2 as any)?.data);
+      const bitacoraItems = [
+        ...this.mapBitacora((log2 as any)?.data),
+        ...this.mapBitacora((log2 as any)?.cycleEvents, 'cycle')
+      ];
+      const positionSummary = this.mapPositionSummary((log2 as any)?.positionSummary);
 
       if (!m2) {
         this.messageService.add({
@@ -265,7 +269,7 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
         return;
       }
 
-      await this.pdfBitacoraSvc.previewOneDetailed(m2, concItems, posItems, bitacoraItems, descargar);
+      await this.pdfBitacoraSvc.previewOneDetailed(m2, concItems, posItems, bitacoraItems, descargar, positionSummary);
 
     } catch (err) {
       console.error('Error openIndividual:', err);
@@ -362,7 +366,18 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
     }));
   }
 
-  private mapBitacora(rows: any[]): ReportLogItem[] {
+  private mapPositionSummary(rows: any[]): PositionCycleSummary[] {
+    if (!Array.isArray(rows)) return [];
+    return rows.map(r => ({
+      position: Number(r.position),
+      cyclesCompleted: Number(r.cyclesCompleted),
+      durationSeconds: r.durationSeconds == null ? null : Number(r.durationSeconds),
+    })).filter(r => Number.isSafeInteger(r.position) && r.position > 0 &&
+      Number.isSafeInteger(r.cyclesCompleted) && r.cyclesCompleted >= 0 &&
+      (r.durationSeconds == null || (Number.isFinite(r.durationSeconds) && r.durationSeconds >= 0)));
+  }
+
+  private mapBitacora(rows: any[], source: 'progress' | 'cycle' = 'progress'): ReportLogItem[] {
     const list = Array.isArray(rows) ? rows : [];
     return list.map((r: any) => ({
       processId: Number(r.processId ?? r.process_id ?? 0),
@@ -376,6 +391,7 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
       actualWaterKg: r.actualWaterKg == null ? null : Number(r.actualWaterKg),
       metaKg: r.metaKg == null ? null : Number(r.metaKg),
       durationSeconds: r.durationSeconds == null ? null : Number(r.durationSeconds),
+      source,
     })).sort((a: ReportLogItem, b: ReportLogItem) =>
       a.updateTime.localeCompare(b.updateTime) || a.position - b.position || a.step - b.step
     );
@@ -440,3 +456,4 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
     this.doc.body.style.overflow = '';
   }
 }
+

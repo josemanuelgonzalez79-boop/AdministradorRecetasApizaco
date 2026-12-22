@@ -1,4 +1,4 @@
-/** Datos disponibles y campos reservados para una futura modificación del SCADA. */
+/** Datos del avance histórico y señales de ciclo registradas en SCADA. */
 export interface ReportLogItem {
   processId: number;
   position: number;
@@ -11,4 +11,13 @@ export interface ReportLogItem {
   actualWaterKg: number | null;
   metaKg: number | null;
   durationSeconds: number | null;
+  source?: 'progress' | 'cycle';
 }
+
+/** Resumen por posición visual, calculado en PostgreSQL. */
+export interface PositionCycleSummary {
+  position: number;
+  cyclesCompleted: number;
+  durationSeconds: number | null;
+}
+

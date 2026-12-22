@@ -1,5 +1,5 @@
-import { ReportConcItem, ReportPosItem } from '../../interfaces/ReporteIndividual';
-import { ReportLogItem } from '../../interfaces/ReporteBitacora';
+import type { ReportConcItem, ReportPosItem } from '../../interfaces/ReporteIndividual';
+import type { ReportLogItem, PositionCycleSummary } from '../../interfaces/ReporteBitacora';
 
 /**
  * Secciones exclusivamente nuevas para el reporte de disolución.
@@ -14,7 +14,8 @@ export interface SeccionesBitacora {
 export function crearSeccionesBitacora(
   concentrados: ReportConcItem[],
   posicionesRegistradas: ReportPosItem[],
-  eventos: ReportLogItem[]
+  eventos: ReportLogItem[],
+  positionSummary: PositionCycleSummary[] = []
 ): SeccionesBitacora {
   const titulo = (text: string) => ({
     text, bold: true, fontSize: 10, margin: [0, 10, 0, 4]
@@ -61,15 +62,17 @@ export function crearSeccionesBitacora(
     eventosPorPosicion.set(e.position, arr);
   }
 
+  const ciclosPorPosicion = new Map(positionSummary.map(r => [r.position, r]));
   const numeros = [...new Set<number>([
-    ...componentes.keys(), ...posiciones.keys(), ...eventosPorPosicion.keys()
+    ...componentes.keys(), ...posiciones.keys(), ...eventosPorPosicion.keys(),
+    ...ciclosPorPosicion.keys()
   ])].sort((a, b) => a - b);
 
   // Una posición por fila. Cada concentrado conserva su ID, descripción y
   // masa INDIVIDUAL tal como la devolvió reportConc (sin sumar ni recalcular).
   const cuerpoResumen: any[][] = [[
     columna('Pos.'), columna('Concentrados y masa'), columna('Procesamiento'),
-    columna('Agua (L)'), columna('Duración'), columna('Ciclos')
+    columna('Agua (L)'), columna('Duración acum.'), columna('Ciclos cerrados')
   ]];
 
   for (const pos of numeros) {
@@ -77,17 +80,16 @@ export function crearSeccionesBitacora(
     const registro = posiciones.get(pos);
     const historial = eventosPorPosicion.get(pos) ?? [];
     const transferencias = historial.filter(e => e.step === 5);
-    const duraciones = transferencias.filter(e => e.durationSeconds != null);
-    const ciclosConcluidos = new Set(transferencias
-      .map(e => e.cycleNumber)
-      .filter((v): v is number => v != null && v > 0));
-
-    // No sumar tiempo sin cierre, ni inferir ciclos de los eventos step=1.
-    const tiempo = duraciones.length === transferencias.length && duraciones.length > 0
-      ? duracion(duraciones.reduce((s, e) => s + (e.durationSeconds ?? 0), 0))
-      : 'Pendiente SCADA';
-    const ciclos = ciclosConcluidos.size > 0 ? String(ciclosConcluidos.size) : 'Pendiente SCADA';
-    const estado = registro?.manual ? 'Omitido'
+    const resumenCiclo = ciclosPorPosicion.get(pos);
+    // NULL distingue una duración no registrada de una duración real de cero.
+    // La ausencia de fila distingue un proceso antiguo de uno con cero cierres.
+    const tiempo = resumenCiclo?.durationSeconds != null
+      ? duracion(resumenCiclo.durationSeconds) : 'Pendiente SCADA';
+    const ciclos = resumenCiclo ? String(resumenCiclo.cyclesCompleted) : 'Pendiente SCADA';
+    // La vista no informa cuántos ciclos estaban planificados.
+    const estado = resumenCiclo
+      ? (resumenCiclo.cyclesCompleted > 0 ? 'Con cierres' : 'Sin cierre')
+      : registro?.manual ? 'Omitido'
       : transferencias.length ? 'Transferido'
       : (registro || historial.length) ? 'Registrado' : 'Sin registro';
 
@@ -168,7 +170,7 @@ export function crearSeccionesBitacora(
       margin: [0, 0, 0, 2]
     },
     {
-      text: 'Agua: valor registrado por posición (no necesariamente dosificado). Duración y ciclos: pendientes de SCADA.',
+      text: 'Agua: valor registrado por posición (no necesariamente dosificado). Duración acumulada y ciclos cerrados según eventos de SCADA.',
       italics: true,
       color: '#667085',
       fontSize: 7.5,
@@ -191,7 +193,7 @@ export function crearSeccionesBitacora(
   }
 
   const nombresPaso: Record<number, string> = {
-    1: 'Iniciado', 2: 'Agua cargada', 3: 'Concentrados agregados',
+    1: 'Registro paso 1', 2: 'Agua cargada', 3: 'Concentrados agregados',
     4: 'Agitación concluida', 5: 'Concentrados transferidos'
   };
   // Conservar la BITÁCORA COMPLETA, incluso si SCADA solamente registró
@@ -214,7 +216,9 @@ export function crearSeccionesBitacora(
       { text: String(e.position), alignment: 'center' },
       nombres,
       e.unitName || 'Pendiente',
-      nombresPaso[e.step] ?? `Paso ${e.step}`,
+      e.source === 'cycle'
+        ? (e.step === 1 ? 'Inicio de ciclo' : 'Fin de ciclo')
+        : (nombresPaso[e.step] ?? `Paso ${e.step}`),
       { text: e.cycleNumber == null ? 'Pendiente' : String(e.cycleNumber), alignment: 'center' },
       {
         text: e.actualWaterKg == null ? 'Pendiente SCADA' : formato(e.actualWaterKg, 4),
@@ -252,3 +256,4 @@ export function crearSeccionesBitacora(
     ]
   };
 }
+
