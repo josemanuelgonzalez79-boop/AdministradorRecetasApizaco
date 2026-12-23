@@ -17,5 +17,6 @@ export interface componenteCompleto {
   circulate: boolean;
   noInventoryValidation: boolean;
   liquidsTank: boolean;
+  waterPush: boolean;
   //directWaterLoad: boolean;
 }

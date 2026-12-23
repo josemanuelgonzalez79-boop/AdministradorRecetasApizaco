@@ -78,7 +78,7 @@ public class RecetasPrebatchRepository {
                 SELECT id, name, recipe_reference, mass, water, temp, obsolete, comments,
                 type, update_time, version, bayonet, hard, agitation_automatic, agitation_duration,
                 circulate, no_inventory_validation, liquids_tank,direct_water_load,t01,t02,ibc,tn01,b01,agitation_automatic2,
-                agitation_duration2,comments2,direct_water_load2,water2
+                agitation_duration2,comments2,direct_water_load2,water2,water_push
                 FROM pb_components
                 WHERE obsolete = false AND id = :id LIMIT 1
             """,
@@ -138,7 +138,8 @@ public class RecetasPrebatchRepository {
                     agitationDuration2,
                     rs.getString("comments2"),
                     rs.getBoolean("direct_water_load2"),
-                    rs.getDouble("water2")
+                    rs.getDouble("water2"),
+                    rs.getBoolean("water_push")
                 );
             }
         );
@@ -233,12 +234,19 @@ public class RecetasPrebatchRepository {
                     id, name, recipe_reference, mass, water, temp, obsolete, comments, type,
                     update_time, version, bayonet, hard, agitation_automatic, agitation_duration,
                     circulate, no_inventory_validation, liquids_tank,direct_water_load,t01,t02,ibc,
-                    tn01,b01,agitation_automatic2,agitation_duration2,comments2,direct_water_load2,water2
+                    tn01,b01,agitation_automatic2,agitation_duration2,comments2,direct_water_load2,water2,water_push
                 ) VALUES (
                     :id, :name, :recipeReference, :mass, :water, :temp, :obsolete, :comments, :type,
                     CURRENT_TIMESTAMP(6), :version, :bayonet, :hard, :agitationAutomatic, CAST(:agitationDuration AS interval),
                     :circulate, :noInventoryValidation, :liquidsTank, :directWaterLoad, :t01, :t02, :ibc, :tn01, :b01, :agitationAutomatic2,
-                    CAST(:agitationDuration2 AS interval), :comments2, :directWaterLoad2, :water2
+                    CAST(:agitationDuration2 AS interval), :comments2, :directWaterLoad2, :water2,
+                    CASE WHEN :waterPushPresent THEN :waterPush
+                         ELSE COALESCE((
+                             SELECT water_push FROM pb_components
+                             WHERE id = :id AND version < :version
+                             ORDER BY version DESC LIMIT 1
+                         ), FALSE)
+                    END
                 )
                 """,
                 Map.ofEntries(
@@ -269,7 +277,9 @@ public class RecetasPrebatchRepository {
                     new SimpleEntry<>("agitationDuration2", iso8601ToPgInterval(data.getAgitationDuration2())),
                     new SimpleEntry<>("comments2", data.getComments2()),
                     new SimpleEntry<>("directWaterLoad2", data.getDirectWaterLoad2()),
-                    new SimpleEntry<>("water2", data.getWater2())
+                    new SimpleEntry<>("water2", data.getWater2()),
+                    new SimpleEntry<>("waterPushPresent", data.getWaterPush() != null),
+                    new SimpleEntry<>("waterPush", Boolean.TRUE.equals(data.getWaterPush()))
                 )
             );
         } catch (Exception ex) {

@@ -138,6 +138,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
     water: 0,
     origen2: '' as OrigenParagon,
     cargaDirecta2: false,
+    empujeAgua: false,
     agitacionAuto2: false,
     h2: 0, m2: 0, s2: 0,
     comentarios2: '',
@@ -520,6 +521,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
           water: Number(data.water2) || 0,
           origen2: paragonOrigen,
           cargaDirecta2: !!data.directWaterLoad2,
+          empujeAgua: !!data.waterPush,
           agitacionAuto2: !!data.agitationAutomatic2,
           h2: parDur.h,
           m2: parDur.m,
@@ -575,6 +577,8 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
     base.mass = this.mass;
     base.type = this.tipo;
     base.version = this.version + 1;
+    // La bandera pertenece a Paragon. Conservarla al editar Prebatch 1.
+    base.waterPush = this.isParagon() ? this.paragonState.empujeAgua : !!base.waterPush;
 
     if (this.isPrebatch1()) {
       base.water = this.prebatchState.water;
@@ -861,6 +865,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
       water: 0,
       origen2: '' as OrigenParagon,
       cargaDirecta2: false,
+      empujeAgua: false,
       agitacionAuto2: false,
       h2: 0, m2: 0, s2: 0,
       comentarios2: '',

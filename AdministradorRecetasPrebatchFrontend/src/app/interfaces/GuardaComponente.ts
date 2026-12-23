@@ -28,4 +28,5 @@ export interface GuardaComponente{
     comments2: string;
     directWaterLoad2: boolean;
     water2: number;
+    waterPush: boolean;
 }

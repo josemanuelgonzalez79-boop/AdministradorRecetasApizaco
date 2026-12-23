@@ -208,6 +208,16 @@
           />
           <label for="cargaDirecta2">Carga directa de agua</label>
         </div>
+        <div class="checkbox-item">
+          <input
+            type="checkbox"
+            id="empujeAgua"
+            name="empujeAgua"
+            [(ngModel)]="paragonState.empujeAgua"
+            [disabled]="soloLectura || !banderaAguaParagon"
+          />
+          <label for="empujeAgua">Empuje con agua</label>
+        </div>
       </div>
     </div>
 <br>

@@ -41,4 +41,5 @@ public class ComponentsFullEntity {
     private String comments2;
     private Boolean directWaterLoad2;
     private Double water2;
+    private Boolean waterPush;
 }
