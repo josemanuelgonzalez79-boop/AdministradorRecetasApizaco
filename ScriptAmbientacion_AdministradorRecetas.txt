@@ -342,3 +342,38 @@ CREATE OR REPLACE VIEW public.pb_recipes_position_summary
 ALTER TABLE public.pb_recipes_position_summary
     OWNER TO postgres;
 
+
+-- Complemento de las tablas de ciclos existentes. Ejecutar en pruebas
+-- antes del backend y el registrador extendido de Ignition.
+BEGIN;
+CREATE TABLE IF NOT EXISTS public.pb_recipes_position_cycle_events (
+    process_id integer NOT NULL,
+    execution_position integer NOT NULL,
+    cycle_number integer NOT NULL,
+    event_code varchar(30) NOT NULL,
+    event_time timestamp without time zone NOT NULL,
+    water_accum_liters double precision,
+    water_sample_at timestamp without time zone,
+    CONSTRAINT pk_pb_position_cycle_events PRIMARY KEY
+        (process_id, execution_position, cycle_number, event_code, event_time),
+    CONSTRAINT fk_pb_position_cycle_events_cycle FOREIGN KEY
+        (process_id, execution_position, cycle_number)
+        REFERENCES public.pb_recipes_position_cycles
+        (process_id, execution_position, cycle_number),
+    CONSTRAINT ck_pb_position_cycle_events_code CHECK (event_code IN
+        ('start','pause','restart','AddingWater','waterComplete','concentrateAdded',
+         'Preagitation','Agitation','Agitated','Transfering','transferred','END')),
+    CONSTRAINT ck_pb_position_cycle_events_water CHECK
+        (water_accum_liters IS NULL OR (water_accum_liters >= 0
+            AND water_accum_liters < 'Infinity'::double precision)),
+    CONSTRAINT ck_pb_position_cycle_events_sample CHECK
+        ((water_accum_liters IS NULL) = (water_sample_at IS NULL))
+);
+COMMENT ON COLUMN public.pb_recipes_position_cycle_events.water_accum_liters
+    IS 'Lectura en litros de waterAccum de la unidad al registrar la fase; no es un incremento.';
+COMMENT ON COLUMN public.pb_recipes_position_cycle_events.water_sample_at
+    IS 'Timestamp de la muestra OPC del acumulador de agua.';
+COMMIT;
+
+
+agregar water_push a tabla pb_components y a la vista correcpondiente

@@ -59,8 +59,8 @@ export function mejorarEstiloReporteDisolucion(
       vLineWidth: (): number => 0.55,
       hLineColor: (i: number): string => i === 0 ? COBRE : LINEA,
       vLineColor: (): string => LINEA,
-      paddingTop: (i: number): number => i === 0 ? 5.5 : denso ? 4.1 : 5,
-      paddingBottom: (i: number): number => i === 0 ? 5.5 : denso ? 4.1 : 5,
+      paddingTop: (i: number): number => i === 0 ? 5.5 : denso ? 3.1 : 5,
+      paddingBottom: (i: number): number => i === 0 ? 5.5 : denso ? 3.1 : 5,
       paddingLeft: (): number => denso ? 4 : 6,
       paddingRight: (): number => denso ? 4 : 6,
       fillColor: (i: number): string => i === 0 ? CARBON : (i % 2 === 0 ? VAINILLA : BLANCO)
@@ -274,7 +274,7 @@ export function mejorarEstiloReporteDisolucion(
   if (bitacora?.table) {
     bitacora.table.headerRows = 1;
     bitacora.table.dontBreakRows = true;
-    bitacora.table.widths = [44, 24, 115, 43, 73, 38, 63, 63];
+    bitacora.table.widths = [42, 25, '*', 44, 92, 33, 70, 60];
     bitacora.fontSize = 7.75;
     bitacora.margin = [0, 2, 0, 6];
     bitacora.layout = reglas({ compacto: true });
@@ -299,14 +299,6 @@ export function mejorarEstiloReporteDisolucion(
       }
     }
   }
-  const notaBitacora = secciones.bitacora.find(x => typeof x?.text === 'string' && x.italics);
-  if (notaBitacora) {
-    notaBitacora.text = '—: información no capturada. El agua por posición no representa necesariamente la dosificada en un evento.';
-    notaBitacora.color = SECUNDARIO;
-    notaBitacora.fontSize = 7.4;
-    notaBitacora.margin = [0, 4, 0, 6];
-  }
-
   // El documento no se convierte en un certificado de calidad.
   // Se conserva el encabezado, los datos y la bitácora original de la aplicación.
 }

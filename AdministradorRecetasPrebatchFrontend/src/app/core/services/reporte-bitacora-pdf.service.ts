@@ -78,10 +78,13 @@ export class ReporteBitacoraPdfService {
     // Se mantiene la vista previa con doble clic y se agrega descarga nombrada.
     mejorarEstiloReporteDisolucion(documento, main, secciones);
     // El bloque fusionado pasa a la primera hoja, debajo de DATOS DE RECETA.
-    // La bitácora se mantiene completa y comienza en hoja aparte para facilitar
-    // su lectura, sin alterar el contenido ni el orden cronológico.
+    // Flujo natural, sin hojas en blanco ni títulos aislados al final de página.
     delete secciones.resumen[0].pageBreak;
-    if (secciones.bitacora[0]) secciones.bitacora[0].pageBreak = 'before';
+    delete secciones.bitacora[0].pageBreak;
+    const reglaAnterior = documento.pageBreakBefore;
+    documento.pageBreakBefore = (actual: any, siguientes: any[], proximos: any[], previos: any[]) =>
+      (typeof reglaAnterior === 'function' && reglaAnterior(actual, siguientes, proximos, previos)) ||
+      (['bitacora-titulo', 'resumen-titulo'].includes(actual.id) && siguientes.length === 0);
     this.ajustarAlineacion(documento, secciones);
     this.quitarNotasBajoTablas(documento, secciones);
     const nombre = `Proceso_Disolucion_${main.processId}.pdf`;
@@ -206,7 +209,7 @@ export class ReporteBitacoraPdfService {
     const resumen = secciones.resumen.find((elemento: any) => elemento?.table);
     if (resumen?.table?.body?.[0]) {
       const cabecera = resumen.table.body[0];
-      for (const indice of [0, 4, 5]) {
+      for (const indice of [0, 2, 4, 5]) {
         if (typeof cabecera[indice] === 'object') cabecera[indice].alignment = 'center';
       }
       if (typeof cabecera[3] === 'object') cabecera[3].alignment = 'right';
@@ -214,9 +217,8 @@ export class ReporteBitacoraPdfService {
 
     const bitacora = secciones.bitacora.find((elemento: any) => elemento?.table);
     if (bitacora?.table) {
-      // 504 pt de columnas + 48 pt de márgenes internos = 552 pt utilizables.
-      // Con los márgenes de 30 pt de la página LETTER, coincide con las otras tablas.
-      bitacora.table.widths = [42, 25, 119, 50, 85, 40, 70, 73];
+      // La columna flexible de componentes ocupa el ancho restante sin desbordar LETTER.
+      bitacora.table.widths = [42, 25, '*', 44, 92, 33, 70, 60];
       const cabecera = bitacora.table.body?.[0];
       if (Array.isArray(cabecera) && cabecera.length === 8) {
         for (const indice of [1, 3, 5]) {

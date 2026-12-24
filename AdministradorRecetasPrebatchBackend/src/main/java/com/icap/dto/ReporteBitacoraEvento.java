@@ -15,5 +15,7 @@ public record ReporteBitacoraEvento(
         Integer cycleNumber,
         Double actualWaterKg,
         Double metaKg,
-        Double durationSeconds
+        Double durationSeconds,
+        String eventCode,
+        Double waterAccumLiters
 ) {}

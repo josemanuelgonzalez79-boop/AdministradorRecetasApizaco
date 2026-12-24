@@ -371,6 +371,7 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
     return rows.map(r => ({
       position: Number(r.position),
       cyclesCompleted: Number(r.cyclesCompleted),
+      cyclesOpen: r.cyclesOpen == null ? undefined : Number(r.cyclesOpen),
       durationSeconds: r.durationSeconds == null ? null : Number(r.durationSeconds),
     })).filter(r => Number.isSafeInteger(r.position) && r.position > 0 &&
       Number.isSafeInteger(r.cyclesCompleted) && r.cyclesCompleted >= 0 &&
@@ -391,6 +392,8 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
       actualWaterKg: r.actualWaterKg == null ? null : Number(r.actualWaterKg),
       metaKg: r.metaKg == null ? null : Number(r.metaKg),
       durationSeconds: r.durationSeconds == null ? null : Number(r.durationSeconds),
+      eventCode: r.eventCode ?? null,
+      waterAccumLiters: r.waterAccumLiters == null ? null : Number(r.waterAccumLiters),
       source,
     })).sort((a: ReportLogItem, b: ReportLogItem) =>
       a.updateTime.localeCompare(b.updateTime) || a.position - b.position || a.step - b.step

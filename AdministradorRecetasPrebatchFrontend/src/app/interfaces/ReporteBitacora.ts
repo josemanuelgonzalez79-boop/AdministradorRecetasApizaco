@@ -11,6 +11,8 @@ export interface ReportLogItem {
   actualWaterKg: number | null;
   metaKg: number | null;
   durationSeconds: number | null;
+  eventCode?: string | null;
+  waterAccumLiters?: number | null;
   source?: 'progress' | 'cycle';
 }
 
@@ -18,6 +20,7 @@ export interface ReportLogItem {
 export interface PositionCycleSummary {
   position: number;
   cyclesCompleted: number;
+  cyclesOpen?: number;
   durationSeconds: number | null;
 }
 
