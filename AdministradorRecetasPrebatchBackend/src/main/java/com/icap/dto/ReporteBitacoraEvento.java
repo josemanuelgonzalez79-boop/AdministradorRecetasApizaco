@@ -17,5 +17,6 @@ public record ReporteBitacoraEvento(
         Double metaKg,
         Double durationSeconds,
         String eventCode,
-        Double waterAccumLiters
+        Double waterAccumLiters,
+        Double intervalSeconds
 ) {}

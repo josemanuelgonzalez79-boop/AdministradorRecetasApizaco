@@ -54,7 +54,8 @@ public class ReporteBitacoraController {
                 null,  // metaKg: pendiente SCADA
                 null,  // durationSeconds
                 null,  // eventCode
-                null   // waterAccumLiters
+                null,  // waterAccumLiters
+                null   // intervalSeconds: sin identificación de ciclo
             )
         );
         // Una fila por posición visual. La vista cuenta cada ciclo según su PK,
@@ -121,7 +122,15 @@ public class ReporteBitacoraController {
                  AND e.cycle_number = c.cycle_number
                 WHERE e.event_code NOT IN ('start', 'transferred')
             )
-            SELECT * FROM eventos
+            SELECT *, CASE WHEN event_code = 'start' THEN 0::double precision
+                           ELSE EXTRACT(EPOCH FROM event_time - LAG(event_time) OVER (
+                               PARTITION BY process_id, execution_position, cycle_number, unit_name
+                               ORDER BY event_time,
+                                        CASE WHEN event_code = 'start' THEN 0
+                                             WHEN event_code = 'transferred' THEN 2
+                                             WHEN event_code = 'END' THEN 3 ELSE 1 END, event_code
+                           ))::double precision END AS interval_seconds
+            FROM eventos
             ORDER BY event_time, execution_position, cycle_number,
                      CASE WHEN event_code = 'start' THEN 0
                           WHEN event_code = 'transferred' THEN 2
@@ -131,11 +140,13 @@ public class ReporteBitacoraController {
                 Double duration = rs.wasNull() ? null : seconds;
                 double water = rs.getDouble("water_accum_liters");
                 Double waterLiters = rs.wasNull() ? null : water;
+                double interval = rs.getDouble("interval_seconds");
+                Double intervalSeconds = rs.wasNull() ? null : interval;
                 return new ReporteBitacoraEvento(
                     rs.getInt("process_id"), rs.getInt("visual_position"),
                     rs.getInt("step"), rs.getString("event_time"),
                     null, null, rs.getString("unit_name"), rs.getInt("cycle_number"),
-                    null, null, duration, rs.getString("event_code"), waterLiters
+                    null, null, duration, rs.getString("event_code"), waterLiters, intervalSeconds
                 );
             });
 

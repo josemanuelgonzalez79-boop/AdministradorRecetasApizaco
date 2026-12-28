@@ -197,7 +197,8 @@ export function crearSeccionesBitacora(
     e.eventCode === 'start' || (!e.eventCode && e.step === 1) ? 0 :
     e.eventCode === 'transferred' || (!e.eventCode && e.step === 5) ? 2 :
     e.eventCode === 'END' ? 3 : 1;
-  const ordenados = [...eventos].sort((a, b) =>
+  // El paso 1 legado es una captura interna: permanece en el resumen, no en la bitácora.
+  const ordenados = eventos.filter(e => e.source === 'cycle' || e.step !== 1).sort((a, b) =>
     (a.updateTime ?? '').localeCompare(b.updateTime ?? '') ||
     a.position - b.position || rangoEvento(a) - rangoEvento(b)
   );
@@ -214,7 +215,7 @@ export function crearSeccionesBitacora(
   }
 
   const nombresPaso: Record<number, string> = {
-    1: 'Registro paso 1', 2: 'Agua cargada', 3: 'Concentrados agregados',
+    2: 'Agua cargada', 3: 'Concentrados agregados',
     4: 'Agitación concluida', 5: 'Concentrados transferidos'
   };
   const nombresEvento: Record<string, string> = {
@@ -225,13 +226,12 @@ export function crearSeccionesBitacora(
     Transfering: 'Transfiriendo', transferred: 'Fin de ciclo (transferido)',
     END: 'Fin de módulo'
   };
-  // Conservar la BITÁCORA COMPLETA, incluso si SCADA solamente registró
-  // eventos de inicio (step=1). Es una cronología, no un resumen de posiciones.
+  // Intervalo desde el registro anterior del mismo ciclo; el total se distingue al cierre.
   // El agua del resumen es distinta del agua real de cada evento.
   const cuerpoBitacora: any[][] = [[
     columna('Hora'), columna('Pos.'), columna('Componente'),
     columna('Unidad'), columna('Evento'), columna('Ciclo'),
-    columna('Agua acum. (L)'), columna('Duración')
+    columna('Agua acum. (L)'), columna('Desde anterior')
   ]];
 
   for (const e of ordenados) {
@@ -239,6 +239,14 @@ export function crearSeccionesBitacora(
       .map(c => c.name)
       .filter(Boolean)
       .join(', ') || '—';
+
+    const intervalo = e.source === 'cycle' && e.intervalSeconds != null &&
+      Number.isFinite(e.intervalSeconds) && e.intervalSeconds >= 0
+      ? duracion(e.intervalSeconds) : '—';
+    const cierre = e.source === 'cycle' && rangoEvento(e) === 2;
+    const total = cierre && e.durationSeconds != null &&
+      Number.isFinite(e.durationSeconds) && e.durationSeconds >= 0
+      ? duracion(e.durationSeconds) : null;
 
     cuerpoBitacora.push([
       variosDias && /^\d{4}-\d{2}-\d{2}/.test(e.updateTime)
@@ -257,11 +265,15 @@ export function crearSeccionesBitacora(
           ? formato(e.waterAccumLiters) : '—',
         alignment: 'right'
       },
-      {
-        text: e.source === 'cycle' && rangoEvento(e) === 2 && e.durationSeconds != null &&
-          Number.isFinite(e.durationSeconds) && e.durationSeconds >= 0 ? duracion(e.durationSeconds) : '—',
-        alignment: 'right'
-      }
+      total != null
+        ? {
+            stack: [
+              { text: intervalo },
+              { text: `Ciclo: ${total}`, bold: true, color: '#B42318', fontSize: 6.8, noWrap: true }
+            ],
+            alignment: 'right'
+          }
+        : { text: intervalo, alignment: 'right' }
     ]);
   }
 

@@ -392,6 +392,7 @@ export class ProcesosDisolucionComponent implements OnInit, OnDestroy, OnChanges
       actualWaterKg: r.actualWaterKg == null ? null : Number(r.actualWaterKg),
       metaKg: r.metaKg == null ? null : Number(r.metaKg),
       durationSeconds: r.durationSeconds == null ? null : Number(r.durationSeconds),
+      intervalSeconds: r.intervalSeconds == null ? null : Number(r.intervalSeconds),
       eventCode: r.eventCode ?? null,
       waterAccumLiters: r.waterAccumLiters == null ? null : Number(r.waterAccumLiters),
       source,

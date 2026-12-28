@@ -11,6 +11,8 @@ export interface ReportLogItem {
   actualWaterKg: number | null;
   metaKg: number | null;
   durationSeconds: number | null;
+  /** Segundos desde el evento anterior del mismo ciclo físico. */
+  intervalSeconds?: number | null;
   eventCode?: string | null;
   waterAccumLiters?: number | null;
   source?: 'progress' | 'cycle';

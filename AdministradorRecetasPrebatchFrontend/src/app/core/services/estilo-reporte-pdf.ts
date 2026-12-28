@@ -292,10 +292,13 @@ export function mejorarEstiloReporteDisolucion(
           celda.color = SECUNDARIO;
         }
       }
+      const evento = typeof fila[4] === 'string' ? fila[4] : fila[4]?.text;
+      const cierre = evento === 'Fin de ciclo (transferido)';
       if (fila[4] && typeof fila[4] === 'object') {
-        fila[4].color = COBRE_OSCURO;
+        fila[4].color = cierre ? '#B42318' : COBRE_OSCURO;
+        if (cierre) fila[4].bold = true;
       } else if (typeof fila[4] === 'string') {
-        fila[4] = { text: fila[4], color: COBRE_OSCURO };
+        fila[4] = { text: fila[4], color: cierre ? '#B42318' : COBRE_OSCURO, ...(cierre ? { bold: true } : {}) };
       }
     }
   }
