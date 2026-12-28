@@ -1,3 +1,5 @@
+import { A11yModule } from '@angular/cdk/a11y';
+import { HistoricoPdfService } from './historico-pdf.service';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, HostListener, OnDestroy, OnInit, Output, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -45,6 +47,7 @@ interface Comparativo {
   real: number | null;
   diferencia: number | null;
   muestra: number;
+  variaciones: number;
 }
 interface PuntoGrafica {
   processId: number;
@@ -62,6 +65,9 @@ interface PuntoGrafica {
 interface TanqueResumen {
   nombre: string;
   procesos: number;
+  masas: number;
+  aguas: number;
+  variaciones: number;
   aguaPromedio: number | null;
   masaPromedio: number | null;
   variacionMasa: number | null;
@@ -71,7 +77,7 @@ interface TanqueResumen {
 @Component({
   selector: 'app-analisis-historico',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, A11yModule],
   templateUrl: './analisis-historico.component.html',
   styleUrls: ['./analisis-historico.component.scss']
 })
@@ -236,6 +242,7 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     this.cargandoCatalogo = true;
     this.cargandoDetalle = false;
     this.errorCatalogo = '';
+    this.errorPdf = "";
     this.errorDetalle = '';
     this.resultadoLimitado = false;
     this.procesos = [];
@@ -372,6 +379,7 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     };
     this.registrosConMasa = this.filtrados.filter(x => x.massAccum != null).length;
     this.promedioMasa = promedio(this.filtrados.map(x => x.massAccum));
+    this.aguas = this.filtrados.filter(p => p.waterAccum != null).length;
     this.promedioAgua = promedio(this.filtrados.map(x => x.waterAccum));
     const difMasa = this.filtrados.map(x => this.variacion(x.massSetpoint, x.massAccum));
     this.registrosConMetaMasa = difMasa.filter(v => v != null).length;
@@ -381,6 +389,7 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     const sumaMasa = conAmbos.reduce((s, x) => s + (x.massAccum ?? 0), 0);
     const sumaAgua = conAmbos.reduce((s, x) => s + (x.waterAccum ?? 0), 0);
     this.intensidadAgua = sumaMasa > 0 ? (sumaAgua / sumaMasa) * 1000 : null;
+    this.indicadores = this.armarIndicadores();
 
     this.comparativos = this.metricas.map(metrica => {
       const parejas = this.filtrados.map(x => ({
@@ -391,7 +400,8 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
         meta: promedio(parejas.map(x => x.meta)),
         real: promedio(parejas.map(x => x.real)),
         diferencia: promedio(parejas.map(x => this.variacion(x.meta, x.real))),
-        muestra: parejas.length
+        muestra: parejas.length,
+        variaciones: parejas.filter(x => this.variacion(x.meta, x.real) != null).length
       };
     });
 
@@ -405,6 +415,9 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     this.porTanque = [...porTanque.entries()].map(([nombre, datos]) => ({
       nombre,
       procesos: datos.length,
+      masas: datos.filter(p => p.massAccum != null).length,
+      aguas: datos.filter(p => p.waterAccum != null).length,
+      variaciones: datos.filter(p => this.variacionMasa(p) != null).length,
       aguaPromedio: promedio(datos.map(p => p.waterAccum)),
       masaPromedio: promedio(datos.map(p => p.massAccum)),
       variacionMasa: promedio(datos.map(p => this.variacion(p.massSetpoint, p.massAccum))),
@@ -525,6 +538,75 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     this.pagina = Math.max(1, Math.min(this.totalPaginas, this.pagina + delta));
   }
 
+  private readonly pdf = inject(HistoricoPdfService);
+  aguas = 0;
+  generando = false;
+  errorPdf = '';
+  readonly columnas: [ClaveOrden, string][] = [
+    ['processId','Folio'], ['startTime','Inicio'], ['tankName','Tanque'],
+    ['massAccum','Masa (kg)'], ['waterAccum','Agua (kg)'], ['variacionMasa','Variación de masa']
+  ];
+  // Referencias visuales exclusivamente. No intervienen en el proceso.
+  readonly referencia = { cercana: 2, observar: 5, minimo: 5 };
+  get reglas(): string {
+    const r = this.referencia;
+    return 'Diferencia absoluta respecto a la meta: hasta ' + r.cercana +
+      ' % cerca, hasta ' + r.observar + ' % observar, por encima revisar. Con menos de ' +
+      r.minimo + ' folios comparables el promedio queda sin color. Referencia visual, sin dictamen de calidad.';
+  }
+  muestra(n: number, total = this.filtrados.length): string {
+    const etiqueta = !n ? 'Sin datos' : n < total ? 'Muestra parcial' : 'Completa';
+    return etiqueta + ': ' + n + '/' + total + (n && n < this.referencia.minimo ? ' · pequeña' : '');
+  }
+  estado(v: number | null, n?: number): string {
+    if (v == null) return 'Sin comparación';
+    if (n != null && n < this.referencia.minimo) return 'Pocos datos';
+    return Math.abs(v) <= this.referencia.cercana ? 'Cerca' :
+      Math.abs(v) <= this.referencia.observar ? 'Observar' : 'Revisar';
+  }
+  dato(v: number | null): string {
+    return v == null ? 'Sin dato' : this.textoNumero(v);
+  }
+  indicadores: ReturnType<AnalisisHistoricoComponent["armarIndicadores"]> = [];
+  private armarIndicadores() {
+    return [
+      { titulo:'Preparaciones', icono:'list', valor:String(this.filtrados.length), unidad:'',
+        nota:this.resultadoLimitado ? 'Consulta limitada' : 'Folios únicos' },
+      { titulo:'Masa promedio', icono:'box', valor:this.dato(this.promedioMasa),
+        unidad:this.promedioMasa == null ? '' : 'kg', nota:this.muestra(this.registrosConMasa) },
+      { titulo:'Agua promedio', icono:'filter', valor:this.dato(this.promedioAgua),
+        unidad:this.promedioAgua == null ? '' : 'kg', nota:this.muestra(this.aguas) },
+      { titulo:'Variación media de masa', icono:'compass',
+        valor:this.estado(this.variacionMediaMasa,this.registrosConMetaMasa),
+        unidad:this.variacionMediaMasa == null ? '' : this.textoVariacion(this.variacionMediaMasa),
+        nota:this.muestra(this.registrosConMetaMasa) }
+    ];
+  }
+  async exportarPdf(): Promise<void> {
+    if (this.generando || this.cargando || !this.filtrados.length) return;
+    this.generando = true;
+    this.errorPdf = '';
+    const cambio = (v: number | null, n: number) =>
+      this.estado(v,n) + (v == null ? '' : '  ' + this.textoVariacion(v)) + '  (' + n + ')';
+    try {
+      await this.pdf.descargar({
+        id: this.recetaSeleccionada, receta: this.opcionActual?.nombre || this.recetaSeleccionada,
+        periodo: this.ultimoRango, tanque: this.tanqueSeleccionado || 'Todos',
+        limitado: this.resultadoLimitado, indicadores: this.indicadores, reglas: this.reglas,
+        promedios: this.comparativos.map(c => [c.metrica.nombre + ' (' + c.metrica.unidad + ')',
+          this.dato(c.meta), this.dato(c.real), c.muestra + '/' + this.filtrados.length,
+          cambio(c.diferencia,c.variaciones)]),
+        tanques: this.porTanque.map(t => [t.nombre, String(t.procesos),
+          this.dato(t.masaPromedio) + ' (' + t.masas + ')', this.dato(t.aguaPromedio) + ' (' + t.aguas + ')',
+          cambio(t.variacionMasa,t.variaciones)]),
+        agua: this.dato(this.intensidadAgua) + (this.intensidadAgua == null ? '' : ' kg/t') +
+          '   ·   ' + this.muestra(this.registrosIntensidad)
+      });
+    } catch {
+      this.errorPdf = 'No se pudo generar el PDF. Vuelve a intentarlo.';
+    } finally { this.generando = false; }
+  }
+
   exportarCsv(): void {
     if (!this.filtrados.length) return;
     const cabecera = ['Folio','Fecha','Receta','Tanque','Masa meta (kg)','Masa reportada (kg)',
@@ -553,3 +635,4 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
     URL.revokeObjectURL(url);
   }
 }
+
