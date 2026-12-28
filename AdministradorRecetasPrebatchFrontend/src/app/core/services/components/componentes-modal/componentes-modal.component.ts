@@ -17,8 +17,8 @@ import { AuthService } from '../../auth.service';
 
 type Modo = 'prebatch1' | 'paragon' | '';
 type OrigenPrebatch = 'tanque' | 'bayoneta' | '';
-type OrigenParagon = 't01' | 't02' | 'b01' | 'ibc' | 'tn01' | '';
-type ParagonOrigen = 't01' | 't02' | 'b01' | 'ibc' | 'tn01';
+type OrigenParagon = 't01' | 't02' | 'b01' | 'ibc' | 'tn01' | 'wt' | '';
+type ParagonOrigen = 't01' | 't02' | 'b01' | 'ibc' | 'tn01' | 'wt';
 
 @Component({
   selector: 'app-componentes-modal',
@@ -116,6 +116,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
   public banderaB01: boolean = false;
   public banderaIbc: boolean = false;
   public banderaTn01: boolean = false;
+  public banderaWt: boolean = false;
 
 
   public isSaving: boolean = false;
@@ -202,7 +203,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
     this.prebatchState.origen = val;
   }
 
-  onOrigen2Change(val: 't01' | 't02' | 'b01' | 'ibc' | 'tn01' | ''): void {
+  onOrigen2Change(val: 't01' | 't02' | 'b01' | 'ibc' | 'tn01' | 'wt' | ''): void {
     if (this.modo !== 'paragon') return;
 
     if (val && !this.paragonPermite(val as any)) {
@@ -285,7 +286,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
 
     if (!this.modo) {
       this.banderaCargaDirecta2 = false;
-      this.banderaT01 = this.banderaT02 = this.banderaB01 = this.banderaIbc = this.banderaTn01 = false;
+      this.banderaT01 = this.banderaT02 = this.banderaB01 = this.banderaIbc = this.banderaTn01 = this.banderaWt = false;
       return;
     }
 
@@ -513,6 +514,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
           : data.b01 ? 'b01'
           : data.ibc ? 'ibc'
           : data.tn01 ? 'tn01'
+          : data.wt ? 'wt'
           : '';
 
         const parDur = parseIsoToHMS(data.agitationDuration2);
@@ -579,6 +581,8 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
     base.version = this.version + 1;
     // La bandera pertenece a Paragon. Conservarla al editar Prebatch 1.
     base.waterPush = this.isParagon() ? this.paragonState.empujeAgua : !!base.waterPush;
+    // La selección de unidad WT pertenece a Paragon; no tocarla al editar Prebatch 1.
+    base.wt = !!base.wt;
 
     if (this.isPrebatch1()) {
       base.water = this.prebatchState.water;
@@ -611,6 +615,7 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
       base.b01 = o2 === 'b01';
       base.ibc = o2 === 'ibc';
       base.tn01 = o2 === 'tn01';
+      base.wt = o2 === 'wt';
 
       this.banderaCargaDirecta2 = (o2 === 't01');
       if (!this.banderaCargaDirecta2) this.paragonState.cargaDirecta2 = false;
@@ -691,6 +696,13 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
   }
 
   public guardado(): void {
+    if (!this.isParagon() && this.originalComponent?.wt && !this.isLiquido()) {
+      this.messageService.add({
+        severity: 'warn', summary: 'Unidad WT',
+        detail: 'WT solo admite componentes líquidos. Cambia la unidad desde Paragon antes de guardar otro tipo.'
+      });
+      return;
+    }
     this.confirmationService.confirm({
       message: '¿Está seguro de guardar el componente? Esta función actualizará el listado de elementos.',
       header: 'Guardar',
@@ -911,7 +923,7 @@ private esLiquido(): boolean {
       return origen === 't01' || origen === 't02';
     }
     if (this.esLiquido()) {
-      return origen === 't02' || origen === 'b01' || origen === 'ibc' || origen === 'tn01';
+      return origen === 't02' || origen === 'b01' || origen === 'ibc' || origen === 'tn01' || origen === 'wt';
     }
     return false;
   }
@@ -959,6 +971,7 @@ private esLiquido(): boolean {
     this.banderaB01  = liq;
     this.banderaIbc  = liq;
     this.banderaTn01 = liq;
+    this.banderaWt   = liq;
 
     if (this.modo !== 'paragon') return;
 
@@ -970,6 +983,7 @@ private esLiquido(): boolean {
       (current === 'b01'  && this.banderaB01)  ||
       (current === 'ibc'  && this.banderaIbc)  ||
       (current === 'tn01' && this.banderaTn01) ||
+      (current === 'wt'   && this.banderaWt)   ||
       current === '';
 
     if (!ok) {

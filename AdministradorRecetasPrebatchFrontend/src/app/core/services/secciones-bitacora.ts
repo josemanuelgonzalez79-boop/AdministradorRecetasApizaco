@@ -81,6 +81,19 @@ export function crearSeccionesBitacora(
     const historial = eventosPorPosicion.get(pos) ?? [];
     const transferencias = historial.filter(e => e.step === 5);
     const resumenCiclo = ciclosPorPosicion.get(pos);
+    // WT no usa el capturador legado (CaptureData ni totalWater_Position).
+    // Solo sumar mediciones de cierre, no las acumuladas en cada fase.
+    const ciclosWT = historial.filter(e => e.source === 'cycle' &&
+      e.unitName?.trim().toUpperCase() === 'WT');
+    const cierresWT = ciclosWT.filter(e => e.eventCode === 'transferred');
+    const aguaWT = cierresWT.length > 0 &&
+      cierresWT.length === resumenCiclo?.cyclesCompleted &&
+      (resumenCiclo?.cyclesOpen ?? 0) === 0 &&
+      cierresWT.every(e => e.waterAccumLiters != null &&
+        Number.isFinite(e.waterAccumLiters) && e.waterAccumLiters >= 0)
+      ? cierresWT.reduce((sum, e) => sum + e.waterAccumLiters!, 0) : null;
+    const aguaPosicion = ciclosWT.length ? aguaWT : registro?.water;
+
     // NULL distingue una duración no registrada de una duración real de cero.
     // La ausencia de fila distingue un proceso antiguo de uno con cero cierres.
     const tiempo = resumenCiclo?.durationSeconds != null
@@ -133,7 +146,7 @@ export function crearSeccionesBitacora(
       { text: String(pos), alignment: 'center' },
       detalleConcentrados,
       { text: estado, alignment: 'center' },
-      { text: registro ? `${formato(registro.water)} L` : '—', alignment: 'right' },
+      { text: aguaPosicion != null ? `${formato(aguaPosicion)} L` : '—', alignment: 'right' },
       { text: tiempo, alignment: 'center', color: tiempo === 'Pendiente SCADA' ? '#667085' : '#344054' },
       { text: ciclos, alignment: 'center', color: ciclos === 'Pendiente SCADA' ? '#667085' : '#344054' }
     ]);
@@ -171,7 +184,7 @@ export function crearSeccionesBitacora(
       margin: [0, 0, 0, 2]
     },
     {
-      text: 'Agua: valor registrado por posición (no necesariamente dosificado). Duración acumulada y ciclos cerrados según eventos de SCADA.',
+      text: 'Agua: registro por posición; para WT, litros medidos al cierre. Duración acumulada y ciclos cerrados según eventos de SCADA.',
       italics: true,
       color: '#667085',
       fontSize: 7.5,

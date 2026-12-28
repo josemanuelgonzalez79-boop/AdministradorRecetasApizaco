@@ -322,6 +322,20 @@
           />
           <label for="o2_tn01">TN01</label>
         </div>
+
+        <div class="radio-item">
+          <input
+            type="radio"
+            id="o2_wt"
+            name="origen2"
+            value="wt"
+            [(ngModel)]="paragonState.origen2"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onOrigen2Change($event)"
+            [attr.disabled]="paragonRadioDisabled('wt') ? '' : null"
+          />
+          <label for="o2_wt">WT</label>
+        </div>
       </div>
 
     </div>

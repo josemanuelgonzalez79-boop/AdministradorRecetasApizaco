@@ -23,6 +23,7 @@ export interface GuardaComponente{
     ibc: boolean;
     tn01: boolean;
     b01: boolean;
+    wt: boolean;
     agitationAutomatic2: boolean;
     agitationDuration2: string;
     comments2: string;

@@ -36,6 +36,7 @@ public class GuardaComponenteDTO {
     private Boolean ibc;
     private Boolean tn01;
     private Boolean b01;
+    private Boolean wt;
     private Boolean agitationAutomatic2;
     private String agitationDuration2;
     private String comments2;
