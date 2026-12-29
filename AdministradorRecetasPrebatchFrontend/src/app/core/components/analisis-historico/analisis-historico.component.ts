@@ -125,7 +125,7 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
   get dona():string {
     let pos=0;
     if(!this.resumen.comparables)return 'var(--pista)';
-    return 'conic-gradient('+ESTADOS.filter(e=>e.id!=='sinDatos').map(e=>{const inicio=pos;pos+=this.porcentaje(this.resumen.conteos[e.id],this.resumen.comparables);return e.color+' '+inicio+'% '+pos+'%';}).join(',')+')';
+    return 'conic-gradient('+ESTADOS.filter(e=>e.id!=='sinDatos').map(e=>{const inicio=pos;pos+=this.porcentaje(this.resumen.conteos[e.id],this.resumen.comparables);return this.colorEstado(e.id)+' '+inicio+'% '+pos+'%';}).join(',')+')';
   }
   get actividadCronologica(){return [...this.resumen.actividad].reverse();}
   get diferenciaPct():number|null { return variacion(this.resumen.mediaMeta,this.resumen.mediaReal); }
@@ -137,7 +137,7 @@ export class AnalisisHistoricoComponent implements OnInit, OnDestroy {
   }
   get recientes(): FilaFolio[] { return this.resumen.filas.filter(f=>f.porcentaje!==null).slice(0,6).reverse(); }
   get maxDesviacion():number { return Math.max(5,...this.recientes.map(f=>Math.abs(f.porcentaje??0))); }
-  colorEstado(id:EstadoFolio):string { return ESTADOS.find(e=>e.id===id)?.color??'#98a9b4'; }
+  colorEstado(id:EstadoFolio):string { return 'var(--estado-'+id+','+(ESTADOS.find(e=>e.id===id)?.color??'#98a9b4')+')'; }
   get desdeFila(): number { return this.tabla.length?(this.pagina-1)*this.porPagina+1:0; }
   get hastaFila(): number { return Math.min(this.pagina*this.porPagina,this.tabla.length); }
   porcentaje(n:number,total:number): number { return total ? 100*n/total:0; }

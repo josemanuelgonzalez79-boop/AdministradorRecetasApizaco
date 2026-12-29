@@ -19,14 +19,14 @@ html.icap-dark {
 html.icap-dark body { background: #0e1726; color: #e5edfb; }
 html.icap-dark .admin-layout { background: linear-gradient(180deg, #111d30 0%, #0d1625 100%); }
 html.icap-dark .app-bar { background: rgba(17,28,45,.97); border-color: #2b3b54; box-shadow: 0 5px 22px #070c17a0; }
-html.icap-dark .marca__texto strong { color: #eef5ff; }
-html.icap-dark .marca__texto small { color: #a3b4d1; }
+html.icap-dark .marca__texto strong { color: #eef5ff !important; }
+html.icap-dark .marca__texto small { color: #a3b4d1 !important; }
 html.icap-dark .menu-link { color: #bdcde5; }
 html.icap-dark .menu-link:hover,
 html.icap-dark .menu-link--inicio { background: #223b5e; color: #b4d5ff; }
 html.icap-dark .submenu { background: #1b2b42; border-color: #374963; box-shadow: 0 15px 40px #070e1eaa; }
-html.icap-dark .submenu button { color: #d3dff1; }
-html.icap-dark .submenu button:hover { background: #284668; color: #fff; }
+html.icap-dark .submenu button { color: #d3dff1 !important; }
+html.icap-dark .submenu button:hover { background: #284668 !important; color: #fff !important; }
 html.icap-dark .rol-indicador { color: #b2e2ca; background: #193b32; }
 html.icap-dark .btn-logout,
 html.icap-dark .btn-theme { background: #1b2b43; color: #d6e4fb; border-color: #40516c; }
@@ -34,39 +34,39 @@ html.icap-dark .btn-logout:hover { background: #492a36; color: #ffb9c4; }
 html.icap-dark .btn-theme:hover { background: #29486b; color: #e9f7ff; border-color: #638fc5; }
 
 /* Dashboard: cards, tablas y filtros bajo una misma paleta. */
-html.icap-dark app-inicio-dashboard { color: #e4edfa; }
-html.icap-dark app-inicio-dashboard .eyebrow--oscura { color: #a4bada; }
-html.icap-dark app-inicio-dashboard h2 { color: #e8f0ff; }
+html.icap-dark app-inicio-dashboard { color: #e4edfa !important; }
+html.icap-dark app-inicio-dashboard .eyebrow--oscura { color: #a4bada !important; }
+html.icap-dark app-inicio-dashboard h2 { color: #e8f0ff !important; }
 html.icap-dark app-inicio-dashboard .indicador,
 html.icap-dark app-inicio-dashboard .panel,
-html.icap-dark app-inicio-dashboard .acceso { background: #18283d; border-color: #32465f; box-shadow: 0 8px 20px #060b164d; }
+html.icap-dark app-inicio-dashboard .acceso { background: #18283d !important; border-color: #32465f !important; box-shadow: 0 8px 20px #060b164d; }
 html.icap-dark app-inicio-dashboard .indicador strong,
 html.icap-dark app-inicio-dashboard .acceso span strong,
-html.icap-dark app-inicio-dashboard .nombre-receta { color: #eef5ff; }
+html.icap-dark app-inicio-dashboard .nombre-receta { color: #eef5ff !important; }
 html.icap-dark app-inicio-dashboard .indicador__nombre,
 html.icap-dark app-inicio-dashboard .indicador small,
 html.icap-dark app-inicio-dashboard .acceso span small,
 html.icap-dark app-inicio-dashboard .panel__pie,
 html.icap-dark app-inicio-dashboard .aviso-datos,
-html.icap-dark app-inicio-dashboard .meta-consulta { color: #a4b6cf; }
+html.icap-dark app-inicio-dashboard .meta-consulta { color: #a4b6cf !important; }
 html.icap-dark app-inicio-dashboard .rango-grupo,
-html.icap-dark app-inicio-dashboard .panel__pie { background: #202f46; }
-html.icap-dark app-inicio-dashboard .rango-grupo button { color: #b5c5dd; }
+html.icap-dark app-inicio-dashboard .panel__pie { background: #202f46 !important; }
+html.icap-dark app-inicio-dashboard .rango-grupo button { color: #b5c5dd !important; }
 html.icap-dark app-inicio-dashboard .rango-grupo button.activo,
-html.icap-dark app-inicio-dashboard .recargar { background: #34547a; color: #edf6ff; border-color: #46668a; }
+html.icap-dark app-inicio-dashboard .recargar { background: #34547a !important; color: #edf6ff !important; border-color: #46668a !important; }
 html.icap-dark app-inicio-dashboard .etiqueta,
-html.icap-dark app-inicio-dashboard .folio { color: #b4d9ff; background: #244466; border-color: #395774; }
+html.icap-dark app-inicio-dashboard .folio { color: #b4d9ff !important; background: #244466 !important; border-color: #395774 !important; }
 html.icap-dark app-inicio-dashboard .ranking__linea span,
-html.icap-dark app-inicio-dashboard .ranking__linea strong { color: #d6e4fa; }
-html.icap-dark app-inicio-dashboard .ranking__linea span b { color: #8ca3c3; }
-html.icap-dark app-inicio-dashboard .barra { background: #334763; }
-html.icap-dark app-inicio-dashboard th { color: #c4d6f0; background: #22364f; border-color: #40516b; }
-html.icap-dark app-inicio-dashboard td { color: #ccdbf1; border-color: #314257; }
-html.icap-dark app-inicio-dashboard tbody tr:hover { background: #233953; }
-html.icap-dark app-inicio-dashboard .mensaje { background: #1e3c5a; color: #cde0ff; border-color: #345b80; }
-html.icap-dark app-inicio-dashboard .mensaje--error { background: #492a34; color: #ffd1ce; border-color: #7c3e43; }
-html.icap-dark app-inicio-dashboard .pie-inicio { color: #91a6c4; }
-html.icap-dark app-inicio-dashboard .acceso:hover { border-color: #638ebd; background: #203753; }
+html.icap-dark app-inicio-dashboard .ranking__linea strong { color: #d6e4fa !important; }
+html.icap-dark app-inicio-dashboard .ranking__linea span b { color: #8ca3c3 !important; }
+html.icap-dark app-inicio-dashboard .barra { background: #334763 !important; }
+html.icap-dark app-inicio-dashboard th { color: #c4d6f0 !important; background: #22364f !important; border-color: #40516b !important; }
+html.icap-dark app-inicio-dashboard td { color: #ccdbf1 !important; border-color: #314257 !important; }
+html.icap-dark app-inicio-dashboard tbody tr:hover { background: #233953 !important; }
+html.icap-dark app-inicio-dashboard .mensaje { background: #1e3c5a !important; color: #cde0ff !important; border-color: #345b80 !important; }
+html.icap-dark app-inicio-dashboard .mensaje--error { background: #492a34 !important; color: #ffd1ce !important; border-color: #7c3e43 !important; }
+html.icap-dark app-inicio-dashboard .pie-inicio { color: #91a6c4 !important; }
+html.icap-dark app-inicio-dashboard .acceso:hover { border-color: #638ebd !important; background: #203753 !important; }
 
 /* Modales propios Angular. Alta especificidad para superar hojas encapsuladas. */
 html.icap-dark app-recetas > .modal,
@@ -120,13 +120,13 @@ html.icap-dark app-usuarios .modal__close:hover,
 html.icap-dark app-procesos-disolucion .modal__close:hover { background: #335174; color: #fff; }
 
 /* Controles Angular nativos y PrimeNG. Includes Angular dialogs on body. */
-html.icap-dark app-recetas input,
+html.icap-dark app-recetas input:not([type="checkbox"]):not([type="radio"]),
 html.icap-dark app-recetas textarea,
 html.icap-dark app-recetas select,
-html.icap-dark app-componentes-modal input,
+html.icap-dark app-componentes-modal input:not([type="checkbox"]):not([type="radio"]),
 html.icap-dark app-componentes-modal select,
 html.icap-dark app-componentes-modal textarea,
-html.icap-dark app-usuarios input,
+html.icap-dark app-usuarios input:not([type="checkbox"]):not([type="radio"]),
 html.icap-dark app-procesos-disolucion input,
 html.icap-dark .p-inputtext,
 html.icap-dark .p-inputnumber-input,
@@ -136,8 +136,8 @@ html.icap-dark input:disabled,
 html.icap-dark textarea:disabled,
 html.icap-dark select:disabled,
 html.icap-dark .p-disabled { opacity: .82; }
-html.icap-dark app-recetas input:disabled,
-html.icap-dark app-componentes-modal input:disabled,
+html.icap-dark app-recetas input:disabled:not([type="checkbox"]):not([type="radio"]),
+html.icap-dark app-componentes-modal input:disabled:not([type="checkbox"]):not([type="radio"]),
 html.icap-dark app-usuarios input:disabled { background: #253247 !important; color: #a2b4cf !important; }
 html.icap-dark input::placeholder,
 html.icap-dark textarea::placeholder,
@@ -174,10 +174,10 @@ html.icap-dark .p-dialog-header-close { color: #d7e6fa !important; }
 html.icap-dark .p-dialog label { color: #cddbf2; }
 html.icap-dark .p-button.p-button-secondary,
 html.icap-dark app-recetas .btn:not(.btn--primary):not(.btn--danger),
-html.icap-dark app-usuarios .btn:not(.btn--primary):not(.btn--danger),
+html.icap-dark app-usuarios .btn:not(.btn--primary):not(.btn--danger):not(.btn--warning),
 html.icap-dark app-componentes-modal .btn:not(.save):not(.danger) { background: #293e59 !important; border-color: #4d6384 !important; color: #e9f1ff !important; }
 html.icap-dark .p-button.p-button-secondary:hover,
-html.icap-dark app-recetas .btn:not(.btn--primary):hover { background: #3a5272 !important; }
+html.icap-dark app-recetas .btn:not(.btn--primary):not(.btn--danger):hover { background: #3a5272 !important; }
 html.icap-dark .p-dialog-mask { background: rgba(0,0,0,.65) !important; }
 html.icap-dark .p-toast-message { background: #24374d !important; color: #e5f0ff !important; border-color: #49627b !important; }
 html.icap-dark .p-toast-summary,
@@ -203,16 +203,258 @@ html.icap-dark app-procesos-disolucion .p-paginator button { color: #d7e6fb !imp
 html.icap-dark app-procesos-disolucion .p-paginator .p-highlight { background: #355c84 !important; color: #fff !important; }
 html.icap-dark app-procesos-disolucion .modal__counter { background: #29405b; color: #dcecff; border-color: #44617f; }
 html.icap-dark app-procesos-disolucion .modal__title-block p,
-html.icap-dark app-procesos-disolucion .filtros__label { color: #a8bbd5; }
+html.icap-dark app-procesos-disolucion .filtros__label { color: #a8bbd5 !important; }
 
 /* Login y formularios de acceso también siguen el tema seleccionado. */
-html.icap-dark app-login .login-wrap { background: linear-gradient(160deg, #101c2d, #11182a); }
-html.icap-dark app-login .card { background: #1a2a40; border-color: #394c65; box-shadow: 0 22px 50px #05091491; }
-html.icap-dark app-login h1 { color: #edf5ff; }
-html.icap-dark app-login .field label { color: #bacbe5; }
-html.icap-dark app-login .field input { background: #233650; color: #f0f6ff; border-color: #4b6181; }
-html.icap-dark app-login .toggle { background: #293f5d; color: #e1ebfa; border-color: #536b8d; }
+html.icap-dark app-login .login-wrap { background: linear-gradient(160deg, #101c2d, #11182a) !important; }
+html.icap-dark app-login .card { background: #1a2a40 !important; border-color: #394c65 !important; box-shadow: 0 22px 50px #05091491; }
+html.icap-dark app-login h1 { color: #edf5ff !important; }
+html.icap-dark app-login .field label { color: #bacbe5 !important; }
+html.icap-dark app-login .field input { background: #233650 !important; color: #f0f6ff !important; border-color: #4b6181 !important; }
+html.icap-dark app-login .toggle { background: #293f5d !important; color: #e1ebfa !important; border-color: #536b8d !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-theme { transition: none !important; }
 }
+
+/* Paleta compartida: también disponible para componentes y overlays futuros.
+   Los estilos permanecen inactivos en modo claro y no intervienen en los PDF. */
+html.icap-dark {
+  --icap-bg: #111b2b;
+  --icap-surface: #19283c;
+  --icap-raised: #22354d;
+  --icap-input: #202f46;
+  --icap-text: #e8f0fe;
+  --icap-muted: #b7c8de;
+  --icap-border: #455b76;
+  --icap-focus: #8ec2ff;
+  --icap-hover: #304a69;
+  --icap-selected: #345779;
+  --icap-danger-bg: #472c39;
+  --icap-danger-text: #ffc1c7;
+  --icap-warning-bg: #473a25;
+  --icap-warning-text: #ffdfa1;
+  --icap-success-bg: #203d37;
+  --icap-success-text: #a3e9cc;
+  --icap-info-bg: #203c5a;
+  --icap-info-text: #bbdfff;
+  // PrimeNG 17: variables utilizadas por componentes y utilidades.
+  --surface-a: var(--icap-surface);
+  --surface-b: var(--icap-bg);
+  --surface-c: var(--icap-raised);
+  --surface-d: var(--icap-border);
+  --surface-e: var(--icap-surface);
+  --surface-f: var(--icap-surface);
+  --surface-ground: var(--icap-bg);
+  --surface-section: var(--icap-bg);
+  --surface-card: var(--icap-surface);
+  --surface-overlay: var(--icap-raised);
+  --surface-border: var(--icap-border);
+  --surface-hover: var(--icap-hover);
+  --surface-0: #111b2b;
+  --surface-50: #19283c;
+  --surface-100: #22354d;
+  --surface-200: #30465f;
+  --surface-300: #455b76;
+  --surface-400: #728ba7;
+  --surface-500: #a0b4cc;
+  --surface-600: #becde0;
+  --surface-700: #d5e1ef;
+  --surface-800: #e8f0fe;
+  --surface-900: #ffffff;
+  --text-color: var(--icap-text);
+  --text-color-secondary: var(--icap-muted);
+  --primary-color: #8ec2ff;
+  --primary-color-text: #101b2b;
+  --highlight-bg: var(--icap-selected);
+  --highlight-text-color: var(--icap-text);
+  --focus-ring: 0 0 0 3px #8ec2ff55;
+  scrollbar-color: #607b99 var(--icap-bg);
+}
+
+/* Navegación y acceso: el logo conserva sus colores de marca originales. */
+html.icap-dark .bar .logo,
+html.icap-dark app-login .logo {
+  background: #fff !important;
+  border-radius: 7px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+html.icap-dark .submenu button i { color: var(--icap-focus) !important; }
+html.icap-dark app-login .login-shell { background: var(--icap-surface) !important; border-color: var(--icap-border) !important; }
+html.icap-dark app-login .login-panel__sup { color: var(--icap-focus) !important; }
+html.icap-dark app-login .login-panel__intro,
+html.icap-dark app-login .login-panel__pie,
+html.icap-dark app-login .control > i { color: var(--icap-muted) !important; }
+html.icap-dark app-login .control { background: var(--icap-input) !important; border-color: var(--icap-border) !important; }
+html.icap-dark app-login .control input { background: transparent !important; color: var(--icap-text) !important; }
+html.icap-dark app-login .control:focus-within { border-color: var(--icap-focus) !important; box-shadow: var(--focus-ring); }
+html.icap-dark app-login .toggle { background: transparent !important; color: var(--icap-muted) !important; }
+html.icap-dark app-login .toggle:hover { color: var(--icap-focus) !important; }
+html.icap-dark app-login .field small { color: var(--icap-danger-text) !important; }
+html.icap-dark app-login .error { background: var(--icap-danger-bg) !important; color: var(--icap-danger-text) !important; border-color: #82505a !important; }
+
+/* Inicio: textos secundarios, unidades, enlaces e iconos de accesos. */
+html.icap-dark app-inicio-dashboard .indicador strong em,
+html.icap-dark app-inicio-dashboard .sin-datos,
+html.icap-dark app-inicio-dashboard td small,
+html.icap-dark app-inicio-dashboard .acceso > i:last-child { color: var(--icap-muted) !important; }
+html.icap-dark app-inicio-dashboard .enlace-modulo,
+html.icap-dark app-inicio-dashboard .acceso { color: var(--icap-focus) !important; }
+html.icap-dark app-inicio-dashboard .acceso > i:first-child,
+html.icap-dark app-inicio-dashboard .indicador--azul .indicador__icono { color: var(--icap-info-text) !important; background: var(--icap-info-bg) !important; }
+html.icap-dark app-inicio-dashboard .indicador--violeta .indicador__icono { color: #dfc7ff !important; background: #3c3158 !important; }
+html.icap-dark app-inicio-dashboard .indicador--verde .indicador__icono { color: var(--icap-success-text) !important; background: var(--icap-success-bg) !important; }
+html.icap-dark app-inicio-dashboard .indicador--ambar .indicador__icono { color: var(--icap-warning-text) !important; background: var(--icap-warning-bg) !important; }
+
+/* Formulación: superficies antes blancas y textos secundarios. */
+html.icap-dark app-componentes-modal > .modal > h2,
+html.icap-dark app-componentes-modal > .modal > .form-group { background: var(--icap-surface); border-color: var(--icap-border); }
+html.icap-dark app-componentes-modal > .modal > form { scrollbar-color: #607b99 transparent; }
+html.icap-dark app-componentes-modal .dual-title,
+html.icap-dark app-recetas .newrec__subtitle { color: var(--icap-muted); }
+html.icap-dark app-recetas .newrec__close,
+html.icap-dark app-usuarios .confirm__close { color: var(--icap-muted); }
+html.icap-dark app-recetas .newrec__close:hover,
+html.icap-dark app-usuarios .confirm__close:hover { color: var(--icap-text); }
+html.icap-dark app-usuarios .item__sub,
+html.icap-dark app-usuarios .hint { color: var(--icap-muted); }
+html.icap-dark app-usuarios .badge[data-role] { border-color: var(--icap-border); }
+html.icap-dark app-recetas .btn--danger,
+html.icap-dark app-usuarios .btn--danger,
+html.icap-dark app-componentes-modal .modal-buttons .btn.danger {
+  color: var(--icap-danger-text); background: var(--icap-danger-bg); border-color: #82505a;
+}
+html.icap-dark app-recetas .btn--danger:hover,
+html.icap-dark app-usuarios .btn--danger:hover,
+html.icap-dark app-componentes-modal .modal-buttons .btn.danger:hover { background: #613747; }
+html.icap-dark app-usuarios .btn--warning { background: var(--icap-warning-bg); color: var(--icap-warning-text); border-color: #826a37; }
+html.icap-dark app-usuarios .btn--warning:hover { background: #5d4a28; }
+html.icap-dark app-recetas .btn--primary,
+html.icap-dark app-usuarios .btn--primary,
+html.icap-dark app-componentes-modal .modal-buttons .btn.save { background: #235fa7; border-color: #487fbd; color: #fff; }
+html.icap-dark app-recetas .btn--primary:hover,
+html.icap-dark app-usuarios .btn--primary:hover,
+html.icap-dark app-componentes-modal .modal-buttons .btn.save:hover { background: #1d4e91; }
+
+/* Inputs, selección, teclado y estados deshabilitados.
+   Un campo de solo lectura sigue siendo legible: no equivale a un valor vacío. */
+html.icap-dark input[type="radio"],
+html.icap-dark input[type="checkbox"] { accent-color: var(--icap-focus); }
+html.icap-dark select option,
+html.icap-dark select optgroup { color: var(--icap-text); background: var(--icap-surface); }
+html.icap-dark :is(input,textarea,select,button,[tabindex]):focus-visible { outline: 2px solid var(--icap-focus); outline-offset: 2px; }
+html.icap-dark :is(.p-inputtext,.p-dropdown,.p-multiselect):not(.p-disabled):hover { border-color: #789ac0 !important; }
+html.icap-dark :is(.p-inputtext,.p-dropdown,.p-multiselect).p-focus,
+html.icap-dark .p-inputtext:focus { border-color: var(--icap-focus) !important; box-shadow: var(--focus-ring); }
+html.icap-dark .p-inputtext:disabled,
+html.icap-dark .p-dropdown.p-disabled,
+html.icap-dark .p-multiselect.p-disabled { background: #28354a !important; color: var(--icap-muted) !important; opacity: 1; }
+html.icap-dark .p-dropdown.p-disabled .p-dropdown-label,
+html.icap-dark .p-dropdown .p-dropdown-label.p-placeholder { color: var(--icap-muted) !important; }
+html.icap-dark app-componentes-modal .radio-item input[type="radio"]:disabled,
+html.icap-dark app-componentes-modal .radio-item input[type="radio"]:disabled + label,
+html.icap-dark app-componentes-modal .radio-item label:has(input[type="radio"]:disabled) { opacity: .8; }
+html.icap-dark app-componentes-modal .modal-buttons .btn:disabled,
+html.icap-dark app-recetas .btn:disabled,
+html.icap-dark app-usuarios .btn:disabled,
+html.icap-dark .p-button:disabled {
+  background: #28354a !important; color: #aabbd0 !important; border-color: var(--icap-border) !important; opacity: 1; cursor: not-allowed;
+}
+
+/* PrimeNG: elementos renderizados dentro de la ventana o directamente en body. */
+html.icap-dark .p-component { color: var(--icap-text); }
+html.icap-dark .p-panel .p-panel-header { background: var(--icap-raised); color: var(--icap-text); border-color: var(--icap-border); }
+html.icap-dark .p-panel .p-panel-content { background: var(--icap-surface); color: var(--icap-text); border-color: var(--icap-border); }
+html.icap-dark .p-divider:before { border-color: var(--icap-border); }
+html.icap-dark .p-divider .p-divider-content { background: var(--icap-surface); color: var(--icap-text); }
+html.icap-dark .p-dropdown-empty-message,
+html.icap-dark .p-dropdown-filter-icon,
+html.icap-dark .p-multiselect-empty-message { color: var(--icap-muted); }
+html.icap-dark .p-dropdown-header .p-dropdown-filter { background: var(--icap-input) !important; color: var(--icap-text) !important; }
+html.icap-dark .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight { background: var(--icap-selected) !important; color: #fff !important; }
+html.icap-dark .p-checkbox .p-checkbox-box,
+html.icap-dark .p-radiobutton .p-radiobutton-box { background: var(--icap-input); border-color: #829ab8; }
+html.icap-dark .p-checkbox .p-checkbox-box.p-highlight,
+html.icap-dark .p-radiobutton .p-radiobutton-box.p-highlight { background: var(--icap-focus); border-color: var(--icap-focus); }
+html.icap-dark .p-checkbox .p-checkbox-box .p-checkbox-icon { color: #101b2b; }
+html.icap-dark .p-radiobutton .p-radiobutton-box .p-radiobutton-icon { background: #101b2b; }
+html.icap-dark .p-checkbox .p-checkbox-box.p-focus,
+html.icap-dark .p-radiobutton .p-radiobutton-box.p-focus { box-shadow: var(--focus-ring); }
+html.icap-dark .p-button:not(:disabled) { color: #fff; background: #235fa7; border-color: #487fbd; }
+html.icap-dark .p-button:not(:disabled):hover { background: #1d4e91; border-color: #75a8e2; }
+html.icap-dark .p-button.p-button-success:not(:disabled) { background: #21674e; border-color: #4b9d80; color: #fff; }
+html.icap-dark .p-button.p-button-success:not(:disabled):hover { background: #18543f; }
+html.icap-dark .p-button.p-button-danger:not(:disabled) { background: var(--icap-danger-bg); color: var(--icap-danger-text); border-color: #82505a; }
+html.icap-dark .p-button.p-button-danger:not(:disabled):hover { background: #613747; }
+html.icap-dark .p-button.p-button-outlined:not(:disabled),
+html.icap-dark .p-button.p-button-text:not(:disabled) { background: transparent; color: var(--icap-focus); }
+html.icap-dark .p-button.p-button-outlined:not(:disabled):hover,
+html.icap-dark .p-button.p-button-text:not(:disabled):hover { background: var(--icap-hover); color: var(--icap-text); }
+html.icap-dark .p-dialog .p-dialog-header-icon:hover { background: var(--icap-hover); color: var(--icap-text); }
+html.icap-dark .p-confirm-dialog .p-confirm-dialog-icon { color: var(--icap-warning-text); }
+html.icap-dark app-herramientas .block { border-color: var(--icap-border); }
+html.icap-dark app-herramientas .block legend { color: var(--icap-text); }
+html.icap-dark app-herramientas .block--off { opacity: .85; }
+
+/* Calendario: fechas, mes/año, día actual, seleccionados y navegación. */
+html.icap-dark .p-datepicker .p-datepicker-header :is(.p-datepicker-prev,.p-datepicker-next) { color: var(--icap-muted); }
+html.icap-dark .p-datepicker .p-datepicker-header :is(.p-datepicker-prev,.p-datepicker-next):hover,
+html.icap-dark .p-datepicker .p-monthpicker .p-monthpicker-month:not(.p-disabled):hover,
+html.icap-dark .p-datepicker .p-yearpicker .p-yearpicker-year:not(.p-disabled):hover { background: var(--icap-hover); color: var(--icap-text); }
+html.icap-dark .p-datepicker .p-monthpicker-month,
+html.icap-dark .p-datepicker .p-yearpicker-year { color: var(--icap-text); }
+html.icap-dark .p-datepicker .p-monthpicker-month.p-highlight,
+html.icap-dark .p-datepicker .p-yearpicker-year.p-highlight,
+html.icap-dark .p-datepicker table td.p-datepicker-today > span { background: var(--icap-selected); color: #fff !important; }
+html.icap-dark .p-datepicker td > span.p-disabled { color: #8a9eb8 !important; opacity: .75; }
+html.icap-dark .p-datepicker .p-datepicker-buttonbar { border-color: var(--icap-border); }
+
+/* Bitácoras, tablas y paginación: incluyendo columnas ordenadas y descarga. */
+html.icap-dark .p-datatable .p-datatable-header,
+html.icap-dark .p-datatable .p-datatable-footer,
+html.icap-dark .p-datatable .p-datatable-tfoot > tr > td,
+html.icap-dark .p-datatable .p-datatable-thead > tr > th { background: var(--icap-raised); color: var(--icap-text); border-color: var(--icap-border); }
+html.icap-dark .p-datatable .p-datatable-tbody > tr { background: var(--icap-surface); color: var(--icap-text); }
+html.icap-dark .p-datatable .p-datatable-tbody > tr > td { border-color: var(--icap-border); color: var(--icap-text); }
+html.icap-dark app-procesos-disolucion .procesos-table .p-datatable-tbody > tr:nth-child(even) > td { background: #203147 !important; }
+html.icap-dark app-procesos-disolucion .procesos-table .p-datatable-tbody > tr:hover > td { background: var(--icap-hover) !important; }
+html.icap-dark .p-datatable .p-sortable-column .p-sortable-column-icon { color: var(--icap-muted); }
+html.icap-dark app-procesos-disolucion .procesos-table .p-datatable-thead > tr > th.p-highlight,
+html.icap-dark app-procesos-disolucion .procesos-table .p-datatable-thead > tr > th:hover { background: var(--icap-hover) !important; color: var(--icap-focus) !important; }
+html.icap-dark .p-paginator,
+html.icap-dark .p-paginator .p-paginator-current { background: var(--icap-surface); color: var(--icap-muted); border-color: var(--icap-border); }
+html.icap-dark .p-paginator :is(.p-paginator-first,.p-paginator-prev,.p-paginator-next,.p-paginator-last,.p-paginator-page):not(.p-disabled):hover { background: var(--icap-hover); color: var(--icap-text); }
+html.icap-dark app-procesos-disolucion .folio-chip { background: var(--icap-info-bg); color: var(--icap-info-text); }
+html.icap-dark app-procesos-disolucion .empty-state { color: var(--icap-muted); }
+html.icap-dark app-procesos-disolucion .btn-descargar-pdf { background: var(--icap-raised); color: var(--icap-info-text); border-color: var(--icap-border); }
+html.icap-dark app-procesos-disolucion .btn-descargar-pdf:hover { background: var(--icap-hover); border-color: var(--icap-focus); }
+
+/* Notificaciones: conservar significado visual, no volver todos los avisos azules. */
+html.icap-dark .p-toast .p-toast-message-success { background: var(--icap-success-bg) !important; color: var(--icap-success-text) !important; border-color: #4b9d80 !important; }
+html.icap-dark .p-toast .p-toast-message-error { background: var(--icap-danger-bg) !important; color: var(--icap-danger-text) !important; border-color: #ad6773 !important; }
+html.icap-dark .p-toast .p-toast-message-warn { background: var(--icap-warning-bg) !important; color: var(--icap-warning-text) !important; border-color: #b39457 !important; }
+html.icap-dark .p-toast .p-toast-message-info { background: var(--icap-info-bg) !important; color: var(--icap-info-text) !important; border-color: #6b9ad0 !important; }
+html.icap-dark .p-toast .p-toast-message :is(.p-toast-message-icon,.p-toast-icon-close) { color: inherit !important; }
+html.icap-dark .p-toast .p-toast-icon-close:hover { background: #ffffff18; }
+
+/* Overrides de los estilos encapsulados con mayor especificidad. */
+html.icap-dark app-inicio-dashboard .rango-grupo button.activo { background: var(--icap-selected) !important; color: var(--icap-text) !important; }
+html.icap-dark app-inicio-dashboard .indicador .indicador__icono { border: 1px solid var(--icap-border); }
+html.icap-dark app-inicio-dashboard .indicador--azul .indicador__icono { background: var(--icap-info-bg) !important; color: var(--icap-info-text) !important; }
+html.icap-dark app-inicio-dashboard .indicador--violeta .indicador__icono { background: #3c3158 !important; color: #dfc7ff !important; }
+html.icap-dark app-inicio-dashboard .indicador--verde .indicador__icono { background: var(--icap-success-bg) !important; color: var(--icap-success-text) !important; }
+html.icap-dark app-inicio-dashboard .indicador--ambar .indicador__icono { background: var(--icap-warning-bg) !important; color: var(--icap-warning-text) !important; }
+html.icap-dark app-componentes-modal > .modal .modal-buttons .btn:disabled {
+  background-color: #28354a !important; color: #aabbd0 !important; opacity: 1;
+}
+html.icap-dark app-herramientas .block.block--off,
+html.icap-dark app-herramientas .block.block--off label { opacity: 1; color: var(--icap-muted); }
+html.icap-dark .p-dialog .p-dialog-header .p-dialog-header-icon { background: transparent; border: 0; }
+
+/* Los encabezados anidados de Angular tienen selectores encapsulados más
+   específicos que la hoja global. Hacer explícito su contraste en modo oscuro. */
+html.icap-dark app-procesos-disolucion .modal__header .modal__title-block p,
+html.icap-dark app-procesos-disolucion .modal__footer .filtros__field label { color: var(--icap-muted) !important; }
+html.icap-dark app-usuarios .item .item__title { color: var(--icap-text) !important; }
+html.icap-dark app-usuarios .side .empty { color: var(--icap-muted); }

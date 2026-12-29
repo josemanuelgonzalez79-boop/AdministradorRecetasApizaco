@@ -366,3 +366,21 @@ input[disabled] {
 }
 
 :host ::ng-deep .p-toast { z-index: 7000 !important; }
+
+/* Las variables del host deben resolverse en el mismo ámbito que el tema local. */
+:host-context(.icap-dark) {
+  --c-bg: var(--icap-bg);
+  --c-card: var(--icap-surface);
+  --c-border: var(--icap-border);
+  --c-border-strong: var(--icap-border);
+  --c-text: var(--icap-text);
+  --c-text-sub: var(--icap-muted);
+  --c-item-hover: var(--icap-hover);
+  --c-item-sel: var(--icap-selected);
+  --badge-admin: var(--icap-danger-bg);
+  --badge-admin-text: var(--icap-danger-text);
+  --badge-super: var(--icap-info-bg);
+  --badge-super-text: var(--icap-info-text);
+  --badge-oper: var(--icap-success-bg);
+  --badge-oper-text: var(--icap-success-text);
+}

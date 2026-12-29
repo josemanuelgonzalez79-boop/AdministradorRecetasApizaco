@@ -74,17 +74,13 @@
                   "maximumError": "450kb"
                 },
                 {
-                  "type": "anyStyle",
-                  "maximumWarning": "200kb",
-                  "maximumError": "400kb"
-                },
-                {
                   "type": "anyComponentStyle",
                   "maximumWarning": "200kb",
                   "maximumError": "400kb"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": { "scripts": true, "styles": true, "fonts": false }
             },
             "prod-deploy": {
               "fileReplacements": [
@@ -95,7 +91,7 @@
               ],
               "budgets": [],
               "outputHashing": "all",
-              "optimization": true,
+              "optimization": { "scripts": true, "styles": true, "fonts": false },
               "prerender": false,
               "ssr": false,
               "baseHref": "/AdministradorRecetas/"

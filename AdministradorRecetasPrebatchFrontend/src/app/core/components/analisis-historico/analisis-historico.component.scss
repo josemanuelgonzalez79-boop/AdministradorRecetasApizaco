@@ -233,3 +233,36 @@ tbody tr:hover{background:var(--base)}.tabla-folios th:last-child,.tabla-folios 
 .revision-texto{display:grid;gap:2px}.revision-texto h3{font-size:13px}.revision-texto>span{font-size:11px;color:var(--gris)}.revision-texto .enlace{text-align:left;min-height:22px;padding:0}
 .revision-inline .direcciones,.revision-inline .nota{grid-column:1/-1}.revision-inline .nota{font-size:10px;margin:0}.revision-inline .direcciones{padding-top:4px}
 @media(max-width:800px){.bi-secundario{grid-template-columns:minmax(0,1fr)}}
+
+/* BI: contraste de series y estados sin cambiar cálculos ni colores del PDF. */
+:host {
+  --estado-cerca: #16816e;
+  --estado-moderada: #c68b28;
+  --estado-alta: #b75242;
+  --estado-sinDatos: #98a9b4;
+}
+:host-context(.icap-dark) {
+  --panel: #192b37;
+  --base: #10212c;
+  --texto: #edf5f7;
+  --gris: #b8cbd3;
+  --azul: #82b5e4;
+  --turquesa: #3bd5c3;
+  --verde: #7ce0c9;
+  --borde: #48616e;
+  --pista: #314651;
+  --estado-cerca: #46d1b5;
+  --estado-moderada: #f2ba64;
+  --estado-alta: #ff9484;
+  --estado-sinDatos: #a3b3bf;
+}
+:host-context(.icap-dark) .mini-pista > span,
+:host-context(.icap-dark) .pista > span { background: var(--turquesa); }
+:host-context(.icap-dark) .tanque-pista .sin-datos-barra { background: var(--estado-sinDatos); }
+:host-context(.icap-dark) .gauge { background: conic-gradient(var(--estado-alta) 0 var(--avance),var(--pista) var(--avance) 100%); }
+:host-context(.icap-dark) .encabezado .primario { background: #076c62; border-color: #39b6a6; }
+:host-context(.icap-dark) .encabezado .primario:hover { background: #075a50; }
+:host-context(.icap-dark) .kpi:first-child strong small { color: #d4e9ef; }
+:host-context(.icap-dark) .opciones button.activa { background: #076c62; border-color: #39b6a6; }
+:host-context(.icap-dark) .kpi:hover:not(.indicador) { border-color: var(--verde); }
+:host-context(.icap-dark) .banda-cerca { fill: #46d1b525; }
