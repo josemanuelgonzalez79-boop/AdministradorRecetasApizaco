@@ -1,125 +1,163 @@
 <div class="velo" (click)="cerrar()"></div>
-<section class="modal-ah" role="dialog" aria-modal="true" aria-labelledby="titulo-ah" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
-  <header>
-    <i class="pi pi-history sello" aria-hidden="true"></i>
-    <h2 id="titulo-ah">Histórico de recetas</h2>
+<section class="modal-ah" role="dialog" aria-modal="true" aria-labelledby="historico-titulo" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <header class="encabezado">
+    <div class="marca"><i class="pi pi-history" aria-hidden="true"></i></div>
+    <div class="titulo"><h2 id="historico-titulo">Histórico de recetas</h2><span>Análisis de producción</span></div>
     <div class="acciones">
-      <button type="button" (click)="exportarCsv()" [disabled]="!filtrados.length || cargando"><i class="pi pi-download" aria-hidden="true"></i> Exportar CSV</button>
-      <button type="button" class="primario" (click)="exportarPdf()" [disabled]="!filtrados.length || cargando || generando"><i class="pi pi-file-pdf" aria-hidden="true"></i> {{ generando ? 'Generando…' : 'Exportar PDF' }}</button>
+      <button type="button" (click)="exportarCsv()" [disabled]="cargando || !resumen.total"><i class="pi pi-download" aria-hidden="true"></i> Exportar CSV</button>
+      <button type="button" class="primario" (click)="exportarPdf()" [disabled]="cargando || generando || !resumen.total"><i class="pi pi-file-pdf" aria-hidden="true"></i> {{generando ? 'Generando…' : 'Exportar PDF'}}</button>
     </div>
-    <button type="button" cdkFocusInitial aria-label="Cerrar histórico" (click)="cerrar()"><i class="pi pi-times" aria-hidden="true"></i></button>
+    <button type="button" class="icono" aria-label="Cerrar histórico" (click)="cerrar()" cdkFocusInitial><i class="pi pi-times" aria-hidden="true"></i></button>
   </header>
-  <div class="contenido" tabindex="0" role="region" aria-label="Análisis de producción">
+
+  <main #contenido class="contenido" [attr.aria-busy]="cargando">
     <div class="filtros">
-      <label>Receta<select [(ngModel)]="recetaSeleccionada" (ngModelChange)="consultarDetalle()" [disabled]="cargandoCatalogo || !catalogo.length">
-        <option *ngFor="let r of catalogo" [value]="r.id">{{ r.nombre }} · {{ r.id }}</option>
-      </select></label>
-      <label>Tanque<select [(ngModel)]="tanqueSeleccionado" (ngModelChange)="seleccionarTanque()" [disabled]="cargando || !tanques.length">
-        <option value="">Todos los tanques</option><option *ngFor="let t of tanques" [value]="t">{{ t }}</option>
-      </select></label>
-      <label>Periodo<select [ngModel]="rango" (ngModelChange)="cambiarRango($event)">
-        <option value="90d">Últimos 90 días</option><option value="12m">Últimos 12 meses</option><option value="todo">Todo el historial</option>
-      </select></label>
-      <button type="button" (click)="consultarCatalogo()" [disabled]="cargando" aria-label="Actualizar datos" title="Actualizar datos"><i class="pi pi-refresh" aria-hidden="true"></i></button>
+      <label class="receta">Receta
+        <select aria-label="Receta" [(ngModel)]="recetaSeleccionada" (ngModelChange)="consultarDetalle()" [disabled]="cargandoCatalogo || !catalogo.length">
+          <option *ngIf="!catalogo.length" value="">Sin recetas disponibles</option>
+          <option *ngFor="let r of catalogo" [value]="r.id">{{r.nombre}} · {{r.id}}</option>
+        </select>
+      </label>
+      <label>Tanque
+        <select aria-label="Tanque" [(ngModel)]="tanqueSeleccionado" (ngModelChange)="seleccionarTanque()" [disabled]="cargando || !tanques.length">
+          <option value="">Todos los tanques</option><option *ngFor="let t of tanques" [value]="t">{{t}}</option>
+        </select>
+      </label>
+      <label>Periodo
+        <select aria-label="Periodo" [ngModel]="rango" (ngModelChange)="cambiarRango($event)" [disabled]="cargandoCatalogo">
+          <option value="90d">Últimos 90 días</option><option value="12m">Últimos 12 meses</option><option value="todo">Todo el histórico</option>
+        </select>
+      </label>
+      <button type="button" class="icono" aria-label="Actualizar datos" title="Actualizar datos" (click)="consultarCatalogo()" [disabled]="cargando"><i class="pi pi-refresh" aria-hidden="true"></i></button>
     </div>
-    <p role="alert" *ngIf="errorCatalogo || errorDetalle || errorPdf">{{ errorCatalogo || errorDetalle || errorPdf }}</p>
-    <div role="status">
-      <p *ngIf="cargando">Consultando preparaciones…</p>
-      <p *ngIf="!cargando && !errorCatalogo && !errorDetalle && !filtrados.length">Sin preparaciones para estos filtros. Prueba otro periodo.</p>
-      <p *ngIf="resultadoLimitado">Consulta limitada por el servidor. Las muestras y exportaciones cubren solo los folios recibidos.</p>
+
+    <p *ngIf="errorPdf" class="aviso error" role="alert">{{errorPdf}}</p>
+    <div *ngIf="cargando" class="vacio" role="status"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i><h3>Consultando preparaciones…</h3></div>
+    <div *ngIf="!cargando && (errorCatalogo || errorDetalle)" class="vacio" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i><h3>No pudimos cargar el histórico</h3><p>{{errorCatalogo || errorDetalle}}</p><button type="button" (click)="consultarCatalogo()">Reintentar</button>
     </div>
-    <ng-container *ngIf="filtrados.length && !cargando">
-      <div class="linea"><h3>Resumen del periodo</h3><small>{{ ultimoRango }}</small></div>
-      <div class="kpis">
-        <article *ngFor="let k of indicadores">
-          <span><i [class]="'pi pi-' + k.icono" aria-hidden="true"></i> {{ k.titulo }}</span>
-          <strong [attr.data-estado]="k.valor">{{ k.valor }} <small>{{ k.unidad }}</small></strong>
-          <small [class.parcial]="k.nota.includes('parcial') || k.nota.includes('pequeña')">{{ k.nota }}</small>
-        </article>
+    <div *ngIf="!cargando && !errorCatalogo && !errorDetalle && !resumen.total" class="vacio" role="status">
+      <i class="pi pi-inbox" aria-hidden="true"></i><h3>No hay preparaciones en este periodo</h3><p>Prueba con otra receta, tanque o periodo.</p>
+    </div>
+
+    <ng-container *ngIf="!cargando && !errorCatalogo && !errorDetalle && resumen.total">
+      <div *ngIf="resultadoLimitado" class="aviso" role="status"><i class="pi pi-info-circle" aria-hidden="true"></i> El servidor limitó la consulta. Se muestran solo los {{textoNumero(resumen.total)}} folios recibidos que coinciden con los filtros.</div>
+      <div class="navegacion"><div class="barra-vista">
+        <div class="pestanas" role="group" aria-label="Vista del análisis">
+          <button type="button" [class.activa]="vista==='resumen'" [attr.aria-pressed]="vista==='resumen'" (click)="vista='resumen'"><i class="pi pi-chart-bar" aria-hidden="true"></i> Resumen</button>
+          <button type="button" [class.activa]="vista==='folios'" [attr.aria-pressed]="vista==='folios'" (click)="mostrarFolios()"><i class="pi pi-list" aria-hidden="true"></i> Detalle por folio</button>
+        </div>
+        <span class="periodo"><i class="pi pi-calendar" aria-hidden="true"></i> {{ultimoRango}}</span>
       </div>
-      <details>
-        <summary><i class="pi pi-info-circle" aria-hidden="true"></i> Cómo leer las muestras y el semáforo</summary>
-        <p>Una muestra parcial indica cuántos folios tienen datos útiles entre todos los filtrados. Un cero sí cuenta. «Sin dato» indica ausencia de medición. Los promedios de arriba usan cada medición disponible.</p>
-        <p>La variación es el promedio de las diferencias porcentuales por folio con meta positiva. El signo + indica por encima y el signo − por debajo. Diferencias opuestas pueden compensarse.</p>
-        <p>{{ reglas }}</p>
-        <p>Agua por tonelada: {{ dato(intensidadAgua) }} kg/t · {{ muestra(registrosIntensidad) }}. Se divide el agua total entre la masa total y se multiplica por 1,000. Solo se usan folios con agua registrada y masa positiva.</p>
-      </details>
-      <article>
-        <div class="linea">
-          <h3><i class="pi pi-chart-line" aria-hidden="true"></i> Tendencia · {{ metricaActual.unidad }}</h3>
-          <select aria-label="Variable" [ngModel]="metricaSeleccionada" (ngModelChange)="seleccionarMetrica($event)"><option *ngFor="let m of metricas" [value]="m.id">{{ m.nombre }}</option></select>
-          <select aria-label="Muestra de la gráfica" [ngModel]="muestraGrafico" (ngModelChange)="cambiarMuestraGrafico($event)"><option value="ultimos15">Últimos 15</option><option value="distribuidos30">Hasta 30 distribuidos</option></select>
-          <select aria-label="Escala" [ngModel]="escalaGrafico" (ngModelChange)="cambiarEscalaGrafico($event)"><option value="completa">Escala completa</option><option value="enfoque">Enfoque</option></select>
+
+      <div class="selector-metrica">
+        <span>¿Qué quieres revisar?</span>
+        <div class="opciones" role="group" aria-label="Variable de producción">
+          <button *ngFor="let m of metricas" type="button" [class.activa]="metricaSeleccionada===m.id" [attr.aria-pressed]="metricaSeleccionada===m.id" (click)="seleccionarMetrica(m.id)">{{m.nombre}}</button>
         </div>
-        <div class="linea"><b>● Reportado</b><span>┄ Meta</span><small>{{ graficoCantidad }} de {{ filtrados.length }} folios · del más antiguo al más reciente</small></div>
-        <p *ngIf="graficoRecortes">▲ {{ graficoRecortes }} valores superan la escala. Consulta el valor original al seleccionar el folio.</p>
-        <div class="scroll" tabindex="0" role="region" aria-label="Tendencia por folio">
-          <svg viewBox="-24 5 920 260" role="img" [attr.aria-label]="metricaActual.nombre + ' reportada y meta por folio. Valores disponibles en el selector inferior.'">
-            <g *ngFor="let n of nivelesGrafico" [attr.transform]="'translate(0,'+(229-193*n)+')'">
-              <line x1="60" x2="856" stroke="var(--borde)"/><text x="48" y="4" text-anchor="end">{{ textoNumero(n*graficoMax,graficoMax < 10 ? 2 : 0) }}</text>
-            </g>
-            <path *ngFor="let r of rutasMeta" [attr.d]="r" stroke="var(--gris)" stroke-dasharray="6 5"/>
-            <path *ngFor="let r of rutasReportado" [attr.d]="r" stroke="var(--verde)"/>
-            <g class="punto" *ngFor="let p of puntosGrafico; index as i" [attr.transform]="'translate('+p.x+',0)'">
-              <line *ngIf="indicePunto===i" y1="25" y2="229" stroke="var(--verde)" stroke-dasharray="2 3"/>
-              <circle *ngIf="p.yMeta != null" [attr.cy]="p.yMeta" r="5" fill="var(--panel)" stroke="var(--gris)"/>
-              <circle *ngIf="p.yReal != null" [attr.cy]="p.yReal" r="4" fill="var(--verde)"/>
-              <text *ngIf="p.realRecortado || p.metaRecortada" y="24">▲</text>
-              <text *ngIf="i===0 || i===graficoCantidad-1 || (i%5===0 && i<graficoCantidad-2)" y="251">#{{ p.processId }}</text>
-              <rect x="-13" width="26" y="10" height="245" fill="transparent" cursor="pointer" (click)="seleccionarPuntoGrafico(i)"/>
-            </g>
-          </svg>
+        <span class="unidad">{{metricaActual.unidad}}</span>
+      </div></div>
+
+      <ng-container *ngIf="vista==='resumen'">
+        <div class="seccion-titulo"><h3>Producción · {{metricaActual.nombre}}</h3><span>{{tanqueSeleccionado || 'Todos los tanques'}} · {{metricaActual.unidad}}</span></div>
+        <div class="kpis">
+          <button type="button" class="kpi" (click)="mostrarFolios()"><span class="kpi-etiqueta"><i class="pi pi-box" aria-hidden="true"></i> Preparaciones registradas</span><strong>{{textoNumero(resumen.total)}}</strong><span class="kpi-nota">Ver todos los folios <i class="pi pi-angle-right" aria-hidden="true"></i></span></button>
+          <button type="button" class="kpi" (click)="mostrarFolios('comparables')"><span class="kpi-etiqueta"><i class="pi pi-database" aria-hidden="true"></i> Con ambos datos de {{metricaActual.nombre.toLowerCase()}}</span><strong>{{textoNumero(resumen.comparables)}} <small>de {{textoNumero(resumen.total)}}</small></strong><span class="mini-pista"><span [style.width.%]="porcentaje(resumen.comparables,resumen.total)"></span></span><span class="kpi-nota">{{textoNumero(tasaDatos,1)}} % con datos suficientes <i class="pi pi-angle-right" aria-hidden="true"></i></span></button>
+          <div class="kpi indicador"><span class="kpi-etiqueta"><i class="pi pi-flag" aria-hidden="true"></i> Promedio programado</span><strong>{{textoNumero(resumen.mediaMeta,2)}} <small>{{metricaActual.unidad}}</small></strong><span class="kpi-nota">Por preparación con ambos datos</span></div>
+          <div class="kpi indicador"><span class="kpi-etiqueta"><i class="pi pi-chart-line" aria-hidden="true"></i> Promedio reportado</span><strong>{{textoNumero(resumen.mediaReal,2)}} <small>{{metricaActual.unidad}}</small></strong><span class="kpi-nota">Por preparación con ambos datos</span></div>
+          <div class="kpi indicador delta" [class.delta-alerta]="resumen.conteos.alta>0"><span class="kpi-etiqueta"><i class="pi pi-arrows-v" aria-hidden="true"></i> Diferencia promedio</span><strong>{{diferenciaPromedio===null?'Sin dato':(diferenciaPromedio>0?'+':'')+textoNumero(diferenciaPromedio,2)}} <small *ngIf="diferenciaPromedio!==null">{{metricaActual.unidad}}</small></strong><span class="kpi-nota">{{diferenciaPct===null?'No se puede calcular':textoPorcentaje(diferenciaPct)+' respecto a lo programado'}}</span></div>
         </div>
-        <div class="linea lectura" *ngIf="puntoSeleccionado as p">
-          <select aria-label="Consultar folio de la gráfica" [ngModel]="indicePunto" (ngModelChange)="seleccionarPuntoGrafico($event)"><option *ngFor="let q of puntosGrafico; index as i" [ngValue]="i">Folio #{{ q.processId }}</option></select>
-          <span aria-live="polite">{{ p.fecha | date:'dd/MM/yy HH:mm' }} · {{ p.tanque }} · Reportado <b>{{ dato(p.real) }}</b> · Meta {{ dato(p.meta) }} ({{ metricaActual.unidad }})</span>
+
+        <div class="cobertura" *ngIf="resumen.conteos.sinDatos"><i class="pi pi-info-circle" aria-hidden="true"></i><div><b>{{textoNumero(resumen.comparables)}} de {{textoNumero(resumen.total)}} preparaciones tienen información para comparar {{metricaActual.nombre.toLowerCase()}}.</b> Los promedios y diferencias utilizan únicamente las que tienen cantidad programada mayor que cero y cantidad reportada. <span>{{textoNumero(resumen.sinRegistro)}} sin cantidad reportada<span *ngIf="resumen.sinMeta">; {{textoNumero(resumen.sinMeta)}} con cantidad programada no válida u otro dato no comparable</span>.</span></div><button type="button" class="enlace" (click)="mostrarFolios('sinDatos')">Ver registros excluidos <i class="pi pi-angle-right" aria-hidden="true"></i></button></div>
+
+        <div class="bi-principal">
+          <article class="panel bi-dona">
+            <div class="panel-titulo"><i class="pi pi-chart-pie" aria-hidden="true"></i><h3>Resultados de las preparaciones evaluadas</h3></div>
+            <p class="sub">{{resumen.comparables}} de {{resumen.total}} preparaciones con datos de {{metricaActual.nombre.toLowerCase()}}</p>
+            <div class="dona-layout"><div class="dona-wrap"><div class="dona" [style.background]="dona" role="img" [attr.aria-label]="'Distribución de '+resumen.comparables+' preparaciones evaluadas'"><div class="dona-centro"><strong>{{textoNumero(resumen.comparables)}}</strong><span>evaluadas</span></div></div></div>
+            <div class="distribucion"><button type="button" class="fila-estado" *ngFor="let e of estados.slice(0,3)" (click)="mostrarFolios(e.id)"><span class="punto" [style.background]="e.color"></span><span class="nombre-estado">{{e.nombre}}<small>{{e.limite}}</small></span><strong>{{textoNumero(resumen.conteos[e.id])}} <small *ngIf="resumen.comparables">{{textoNumero(porcentaje(resumen.conteos[e.id],resumen.comparables),1)}}%</small></strong><i class="pi pi-angle-right" aria-hidden="true"></i></button></div></div>
+            <button type="button" class="excluidos" (click)="mostrarFolios('sinDatos')"><span><i class="pi pi-database" aria-hidden="true"></i> Sin datos suficientes</span><b>{{resumen.conteos.sinDatos}}</b><i class="pi pi-angle-right" aria-hidden="true"></i></button>
+            <p class="nota">Rangos de referencia de cada folio; no son límites de calidad.</p>
+            <section class="revision-inline" aria-label="Preparaciones a revisar">
+              <div class="gauge" [style.--avance]="(tasaDiferencias??0)+'%'"><div class="gauge-centro"><strong>{{tasaDiferencias===null?'—':textoNumero(tasaDiferencias,1)+'%'}}</strong></div></div>
+              <div class="revision-texto"><h3>Diferencias mayores al 5 %</h3><span>{{resumen.conteos.alta}} de {{resumen.comparables}} evaluadas</span><button type="button" class="enlace" (click)="mostrarFolios('alta')">Revisar folios <i class="pi pi-angle-right" aria-hidden="true"></i></button></div>
+              <div class="direcciones"><span><b>{{operacion.arriba}}</b> de más</span><span><b>{{operacion.abajo}}</b> de menos</span><span><b>{{operacion.iguales}}</b> exactas</span></div>
+              <p class="nota">Dirección de la diferencia entre las preparaciones evaluadas.</p>
+            </section>
+          </article>
+          <article class="panel bi-tendencia">
+            <div class="panel-titulo"><i class="pi pi-chart-bar" aria-hidden="true"></i><h3>{{metricaActual.nombre}} · Evolución por folio</h3><button type="button" class="enlace" (click)="mostrarFolios('comparables')">Ver detalle <i class="pi pi-angle-right" aria-hidden="true"></i></button></div>
+            <ng-container *ngIf="resumen.comparables; else noComparables">
+              <p class="sub">Últimas {{grafica.filas.length}} preparaciones con ambos datos · {{metricaActual.unidad}} · De la más antigua a la más reciente</p>
+              <div class="chart-toolbar"><div class="chart-toggle" role="group" aria-label="Tipo de gráfica"><button type="button" [class.activa]="modoGrafica==='cantidad'" [attr.aria-pressed]="modoGrafica==='cantidad'" (click)="modoGrafica='cantidad'">Cantidades ({{metricaActual.unidad}})</button><button type="button" [class.activa]="modoGrafica==='diferencia'" [attr.aria-pressed]="modoGrafica==='diferencia'" (click)="modoGrafica='diferencia'">Diferencia (%)</button></div><div class="leyenda" *ngIf="modoGrafica==='cantidad'"><span><i class="muestra meta"></i> Programado</span><span><i class="muestra real"></i> Reportado</span></div><div class="leyenda" *ngIf="modoGrafica==='diferencia'"><span>+ De más</span><span>− De menos</span></div></div>
+              <div class="chart-scroll" *ngIf="modoGrafica==='cantidad'"><svg viewBox="0 0 660 158" role="img" [attr.aria-label]="'Comparación de '+metricaActual.nombre+' por folio en '+metricaActual.unidad">
+                <g *ngFor="let marca of grafica.marcas"><line class="grid-line" x1="80" x2="650" [attr.y1]="marca.y" [attr.y2]="marca.y"/><text class="eje-svg" x="73" [attr.y]="marca.y+4" text-anchor="end">{{textoNumero(marca.valor, marca.valor % 1===0?0:2)}}</text></g>
+                <line class="zero-line" x1="80" x2="650" [attr.y1]="grafica.cero" [attr.y2]="grafica.cero"/>
+                <g *ngFor="let p of grafica.puntos" (mouseenter)="folioObservado=p.f.proceso.processId" (click)="folioObservado=p.f.proceso.processId"><rect class="zona-folio" [class.seleccionada]="observadoId===p.f.proceso.processId" [attr.x]="p.x-280/grafica.puntos.length" y="16" [attr.width]="560/grafica.puntos.length" height="122" rx="3"/><rect class="serie-meta" [attr.x]="p.x-grafica.barra-1" [attr.y]="p.metaY" [attr.width]="grafica.barra" [attr.height]="p.metaH" rx="2"><title>Folio {{p.f.proceso.processId}}: programado {{textoNumero(p.f.meta,2)}} {{metricaActual.unidad}}</title></rect><rect class="serie-real" [attr.x]="p.x+1" [attr.y]="p.realY" [attr.width]="grafica.barra" [attr.height]="p.realH" rx="2"><title>Folio {{p.f.proceso.processId}}: reportado {{textoNumero(p.f.real,2)}} {{metricaActual.unidad}}</title></rect><text *ngIf="p.f.real===0" class="eje-svg" [attr.x]="p.x+grafica.barra/2+1" [attr.y]="grafica.cero-4" text-anchor="middle">0</text><text class="eje-svg" [attr.x]="p.x" y="149" text-anchor="middle">#{{p.f.proceso.processId}}</text></g>
+              </svg></div>
+              <div class="chart-scroll" *ngIf="modoGrafica==='diferencia'"><svg viewBox="0 0 660 158" role="img" aria-label="Diferencia porcentual de las últimas preparaciones comparables">
+                <rect x="80" [attr.y]="desviaciones.bandaY" width="570" [attr.height]="desviaciones.bandaH" class="banda-cerca"/>
+                <g *ngFor="let marca of desviaciones.marcas"><line class="grid-line" x1="80" x2="650" [attr.y1]="marca.y" [attr.y2]="marca.y"/><text class="eje-svg" x="73" [attr.y]="marca.y+4" text-anchor="end">{{textoNumero(marca.valor,1)}}%</text></g>
+                <line class="limite" x1="80" x2="650" [attr.y1]="desviaciones.limiteSuperior" [attr.y2]="desviaciones.limiteSuperior"/><line class="limite" x1="80" x2="650" [attr.y1]="desviaciones.limiteInferior" [attr.y2]="desviaciones.limiteInferior"/>
+                <line class="zero-line" x1="80" x2="650" y1="78" y2="78"/>
+                <g *ngFor="let p of desviaciones.puntos" (mouseenter)="folioObservado=p.f.proceso.processId" (click)="folioObservado=p.f.proceso.processId"><rect class="zona-folio" [class.seleccionada]="observadoId===p.f.proceso.processId" [attr.x]="p.x-280/desviaciones.puntos.length" y="16" [attr.width]="560/desviaciones.puntos.length" height="122" rx="3"/><rect [attr.x]="p.x-desviaciones.barra/2" [attr.y]="p.y<78?p.y:78" [attr.width]="desviaciones.barra" [attr.height]="p.alto || 2" [attr.fill]="colorEstado(p.f.estado)" rx="2"><title>Folio {{p.f.proceso.processId}}: {{textoPorcentaje(p.f.porcentaje)}}</title></rect><text class="eje-svg" [attr.x]="p.x" y="149" text-anchor="middle">#{{p.f.proceso.processId}}</text></g>
+              </svg></div>
+              <div class="inspector" *ngIf="observado as f">
+                <div><label for="folio-chart">Folio consultado</label><select id="folio-chart" aria-label="Folio consultado" [ngModel]="f.proceso.processId" (ngModelChange)="folioObservado=$event"><option *ngFor="let q of grafica.filas" [ngValue]="q.proceso.processId">#{{q.proceso.processId}} · {{q.proceso.startTime | date:'dd/MM/yy'}}</option></select></div>
+                <div><small>Programado</small><b>{{textoNumero(f.meta,2)}} {{metricaActual.unidad}}</b></div>
+                <div><small>Reportado</small><b>{{textoNumero(f.real,2)}} {{metricaActual.unidad}}</b></div>
+                <div><small>Diferencia</small><b [class.alta]="f.estado==='alta'">{{textoDiferencia(f.diferencia,metricaActual.unidad)}}</b><span>{{textoPorcentaje(f.porcentaje)}}</span></div>
+                <button type="button" class="enlace" (click)="verFolio(f.proceso.processId)">Ver folio <i class="pi pi-angle-right" aria-hidden="true"></i></button>
+              </div>
+              <p class="nota" *ngIf="modoGrafica==='diferencia'">0 % = cantidad programada. Verde claro: diferencia de hasta ±2 %. Líneas punteadas: ±5 %. No son límites de calidad.</p>
+            </ng-container>
+            <ng-template #noComparables><div class="sin-comparacion"><i class="pi pi-info-circle" aria-hidden="true"></i><strong>No se puede comparar {{metricaActual.nombre.toLowerCase()}}</strong><p>Ninguna preparación tiene cantidad programada mayor que cero y cantidad reportada.</p></div></ng-template>
+          </article>
         </div>
-      </article>
-      <article>
-        <h3><i class="pi pi-sliders-h" aria-hidden="true"></i> Promedios del proceso</h3>
-        <p>Meta y reportado usan los mismos folios. La variación requiere además una meta positiva.</p>
-        <div class="scroll" role="region" aria-label="Comparación por variable" tabindex="0">
-          <table aria-label="Promedios del proceso">
-            <thead><tr><th>Variable</th><th>Meta</th><th>Reportado</th><th>Pares</th><th>Variación media</th></tr></thead>
-            <tbody><tr *ngFor="let c of comparativos">
-              <th scope="row">{{ c.metrica.nombre }} ({{ c.metrica.unidad }})</th><td>{{ dato(c.meta) }}</td><td>{{ dato(c.real) }}</td><td>{{ c.muestra }}/{{ filtrados.length }}</td>
-              <td><ng-container *ngTemplateOutlet="estadoTpl;context:{$implicit:c.diferencia,n:c.variaciones}"></ng-container><small>{{ muestra(c.variaciones) }}</small></td>
-            </tr></tbody>
-          </table>
+
+        <div class="bi-secundario">
+          <article class="panel"><div class="panel-titulo"><i class="pi pi-calendar" aria-hidden="true"></i><h3>Preparaciones por {{resumen.periodoUnidad}}</h3></div><p class="sub">{{resumen.periodosTotales > 12 ? 'Últimos 12 periodos con registros' : 'Periodos con registros'}} · Cantidad de preparaciones</p>
+            <div class="columnas-actividad" [style.grid-template-columns]="'repeat('+actividadCronologica.length+',minmax(0,1fr))'">
+              <div class="col-actividad" *ngFor="let g of actividadCronologica"><div class="actividad-pista"><div class="actividad-barra" [style.height.%]="anchoCantidad(g.total,maxActividad)"><span>{{textoNumero(g.total)}}</span></div></div><span class="etiqueta-actividad">{{etiquetaPeriodo(g.nombre)}}</span></div>
+            </div></article>
+          <article class="panel"><div class="panel-titulo"><i class="pi pi-server" aria-hidden="true"></i><h3>Preparaciones por tanque</h3></div><p class="sub">Folios por tanque: evaluados frente a información insuficiente.</p>
+            <div class="leyenda tanque-leyenda"><span><i class="muestra real"></i> Evaluados</span><span><i class="muestra insuf"></i> Sin datos</span></div><div class="grafica-barras"><button type="button" class="barra-fila barra-boton" *ngFor="let g of resumen.tanques" (click)="tanqueSeleccionado=g.nombre;seleccionarTanque()" [attr.aria-label]="'Filtrar '+g.nombre+': '+g.total+' preparaciones'"><span>{{g.nombre}}</span><div class="pista tanque-pista"><span class="reportado" [style.width.%]="anchoCantidad(g.comparables,maxTanques)"></span><span class="sin-datos-barra" [style.width.%]="anchoCantidad(g.sinDatos,maxTanques)"></span></div><strong>{{textoNumero(g.total)}}<small>{{g.comparables}} evaluados</small></strong></button></div></article>
         </div>
-      </article>
-      <article>
-        <h3><i class="pi pi-database" aria-hidden="true"></i> Desempeño por tanque</h3>
-        <div class="scroll" role="region" aria-label="Comparación de tanques" tabindex="0">
-          <table aria-label="Desempeño por tanque">
-            <thead><tr><th>Tanque</th><th>Folios</th><th>Masa media (kg)</th><th>Agua media (kg)</th><th>Variación de masa</th></tr></thead>
-            <tbody><tr *ngFor="let t of porTanque">
-              <th scope="row">{{ t.nombre }}</th><td>{{ t.procesos }}</td>
-              <td>{{ dato(t.masaPromedio) }}<small>{{ muestra(t.masas,t.procesos) }}</small></td>
-              <td>{{ dato(t.aguaPromedio) }}<small>{{ muestra(t.aguas,t.procesos) }}</small></td>
-              <td><ng-container *ngTemplateOutlet="estadoTpl;context:{$implicit:t.variacionMasa,n:t.variaciones}"></ng-container><small>{{ muestra(t.variaciones,t.procesos) }}</small></td>
-            </tr></tbody>
-          </table>
-        </div>
-      </article>
-      <article>
-        <div class="linea"><h3><i class="pi pi-list" aria-hidden="true"></i> Preparaciones comparadas</h3>
-          <button type="button" (click)="verProcesos()">Ir a procesos de disolución <i class="pi pi-arrow-right" aria-hidden="true"></i></button>
-        </div>
-        <div class="scroll" role="region" aria-label="Historial por folio" tabindex="0">
-          <table aria-label="Preparaciones comparadas">
-            <thead><tr><th *ngFor="let c of columnas" [attr.aria-sort]="campoOrden===c[0] ? (direccionOrden===1?'ascending':'descending') : null"><button type="button" (click)="ordenar(c[0])">{{ c[1] }} <span aria-hidden="true">{{ campoOrden===c[0] ? (direccionOrden===1?'↑':'↓') : '↕' }}</span></button></th></tr></thead>
-            <tbody><tr *ngFor="let p of filasTabla">
-              <th scope="row">#{{ p.processId }}</th><td>{{ p.startTime | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ p.tankName }}</td><td>{{ dato(p.massAccum) }}</td><td>{{ dato(p.waterAccum) }}</td>
-              <td><ng-container *ngTemplateOutlet="estadoTpl;context:{$implicit:variacionMasa(p)}"></ng-container></td>
-            </tr></tbody>
-          </table>
-        </div>
-        <div class="linea pag"><button type="button" (click)="cambiarPagina(-1)" [disabled]="pagina===1">Anterior</button><span aria-live="polite">Página {{ pagina }} de {{ totalPaginas }}</span><button type="button" (click)="cambiarPagina(1)" [disabled]="pagina===totalPaginas">Siguiente</button></div>
-      </article>
-      <ng-template #estadoTpl let-v let-n="n">
-        <span class="estado" [attr.data-estado]="estado(v,n)">{{ estado(v,n) }}</span> {{ v == null ? '' : textoVariacion(v) }}
-      </ng-template>
+        <article class="panel bi-tabla" *ngIf="resumen.comparables"><div class="panel-titulo"><i class="pi pi-list" aria-hidden="true"></i><h3>Preparaciones con mayor diferencia porcentual</h3><button type="button" class="enlace" (click)="mostrarFolios('comparables')">Ver todas <i class="pi pi-angle-right" aria-hidden="true"></i></button></div><div class="scroll"><table><thead><tr><th>Folio / Inicio</th><th>Tanque</th><th>Programado ({{metricaActual.unidad}})</th><th>Reportado ({{metricaActual.unidad}})</th><th>Diferencia ({{metricaActual.unidad}})</th><th>Diferencia (%)</th><th>Resultado</th></tr></thead><tbody><tr *ngFor="let f of operacion.mayores"><td><button type="button" class="enlace" (click)="verFolio(f.proceso.processId)">#{{f.proceso.processId}}</button><small>{{f.proceso.startTime | date:'dd/MM/yy HH:mm'}}</small></td><td>{{f.proceso.tankName}}</td><td>{{textoNumero(f.meta,2)}}</td><td>{{textoNumero(f.real,2)}}</td><td>{{textoDiferencia(f.diferencia,metricaActual.unidad)}}</td><td>{{textoPorcentaje(f.porcentaje)}}</td><td><span class="estado" [attr.data-estado]="f.estado">{{etiquetaEstado(f.estado)}}</span></td></tr></tbody></table></div></article>
+      </ng-container>
+
+      <ng-container *ngIf="vista==='folios'">
+        <article class="panel detalle">
+          <div class="panel-titulo"><i class="pi pi-list" aria-hidden="true"></i><h3>Preparaciones · {{metricaActual.nombre}}</h3></div>
+          <div class="filtros-detalle"><label>Mostrar
+            <select aria-label="Mostrar" [ngModel]="filtroFolios" (ngModelChange)="cambiarFiltroFolios($event)">
+              <option value="todos">Todos ({{resumen.total}})</option><option value="comparables">Con datos para comparar ({{resumen.comparables}})</option><option *ngFor="let e of estados" [value]="e.id">{{e.nombre}} ({{resumen.conteos[e.id]}})</option>
+            </select></label>
+            <label>Buscar folio<input aria-label="Buscar folio" type="search" placeholder="Ej. 245" [ngModel]="buscarFolio" (ngModelChange)="consultarFolio($event)"></label>
+            <button type="button" (click)="mostrarFolios()">Limpiar</button>
+          </div>
+          <div class="scroll"><table class="tabla-folios"><thead><tr>
+            <th *ngFor="let c of columnas" [attr.aria-sort]="campoOrden===c.id?(direccionOrden===1?'ascending':'descending'):'none'"><button type="button" (click)="ordenar(c.id)">{{c.nombre}} <i *ngIf="campoOrden===c.id" class="pi" [ngClass]="direccionOrden===1?'pi-sort-up':'pi-sort-down'" aria-hidden="true"></i></button></th>
+            <th>Resultado</th>
+          </tr></thead><tbody>
+            <tr *ngFor="let f of filasTabla"><td>#{{f.proceso.processId}}</td><td>{{f.proceso.startTime | date:'dd/MM/yy HH:mm'}}</td><td>{{f.proceso.tankName}}</td>
+              <td>{{textoNumero(f.meta,2)}}<small *ngIf="f.meta!==null">{{metricaActual.unidad}}</small></td>
+              <td>{{textoNumero(f.real,2)}}<small *ngIf="f.real!==null">{{metricaActual.unidad}}</small></td>
+              <td>{{textoDiferencia(f.diferencia,metricaActual.unidad)}}<small *ngIf="f.porcentaje!==null">{{textoPorcentaje(f.porcentaje)}}</small></td>
+              <td><span class="estado" [attr.data-estado]="f.estado">{{etiquetaEstado(f.estado)}}</span><small *ngIf="f.motivo">{{f.motivo}}</small></td></tr>
+            <tr *ngIf="!tabla.length"><td colspan="7" class="sin-resultados">No hay folios que coincidan con esta búsqueda.</td></tr>
+          </tbody></table></div>
+          <div class="paginacion"><span>{{desdeFila}}–{{hastaFila}} de {{tabla.length}} folios</span><button type="button" (click)="cambiarPagina(-1)" [disabled]="pagina===1" aria-label="Página anterior"><i class="pi pi-chevron-left" aria-hidden="true"></i></button><span>{{pagina}} / {{totalPaginas}}</span><button type="button" (click)="cambiarPagina(1)" [disabled]="pagina===totalPaginas" aria-label="Página siguiente"><i class="pi pi-chevron-right" aria-hidden="true"></i></button></div>
+          <p class="nota">Si falta la cantidad reportada o la cantidad programada no es mayor que cero, no es posible calcular su diferencia porcentual.</p>
+        </article>
+        <article class="panel">
+          <div class="panel-titulo"><i class="pi pi-chart-bar" aria-hidden="true"></i><h3>Resumen de todas las variables</h3></div>
+          <div class="scroll"><table><thead><tr><th>Variable</th><th>Preparaciones con ambos datos</th><th>Programado promedio</th><th>Reportado promedio</th><th>Diferencia grande</th></tr></thead><tbody>
+            <tr *ngFor="let item of resumentodas"><td>{{item.metrica.nombre}} ({{item.metrica.unidad}})</td><td>{{item.resumen.comparables}} de {{item.resumen.total}}</td><td>{{textoNumero(item.resumen.mediaMeta,2)}}</td><td>{{textoNumero(item.resumen.mediaReal,2)}}</td><td>{{item.resumen.comparables ? textoNumero(item.resumen.conteos.alta) : 'Sin comparación'}}</td></tr>
+          </tbody></table></div>
+        </article>
+      </ng-container>
+      <p class="pie">Los PDF y CSV incluyen todos los folios de la receta, tanque y periodo seleccionados, no solo la página visible. Los datos faltantes se conservan como tales.</p>
     </ng-container>
-  </div>
+  </main>
 </section>
