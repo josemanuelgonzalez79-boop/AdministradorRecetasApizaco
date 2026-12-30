@@ -27,12 +27,6 @@
 button:focus-visible { outline: 3px solid #8ebaff; outline-offset: 3px; }
 .has-modal .app-bar { pointer-events: none; }
 .has-modal .submenu { display: none; }
-:host ::ng-deep .p-dropdown-panel,
-:host ::ng-deep .p-autocomplete-panel,
-:host ::ng-deep .p-datepicker,
-:host ::ng-deep .p-overlaypanel,
-:host ::ng-deep .p-tooltip,
-:host ::ng-deep .p-connected-overlay { z-index: 7000 !important; }
 @media (max-width: 1040px) {
   .bar { flex-wrap: wrap; gap: 4px 12px; padding: 9px 0; }
   .marca { min-width: 0; flex: 1; }

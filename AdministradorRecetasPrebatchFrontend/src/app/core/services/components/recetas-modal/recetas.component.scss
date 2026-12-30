@@ -501,7 +501,6 @@ textarea.input {
   --z-modal-main: 1001;
   --z-backdrop-nueva: 2000;
   --z-modal-nueva: 2100;
-  --z-primeng-overlay: 4000;
 }
 
 // Backdrop del modal principal
@@ -546,12 +545,4 @@ textarea.input {
   z-index: var(--z-modal-nueva);
 }
 
-// PrimeNG overlays sobre TODO
-:host ::ng-deep .p-dropdown-panel,
-:host ::ng-deep .p-autocomplete-panel,
-:host ::ng-deep .p-datepicker,
-:host ::ng-deep .p-overlaypanel,
-:host ::ng-deep .p-tooltip,
-:host ::ng-deep .p-connected-overlay {
-  z-index: var(--z-primeng-overlay) !important;
-}
+

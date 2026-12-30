@@ -1,3 +1,4 @@
+import { hasChildOverlay } from '../../dialog-layer';
 import { Component, EventEmitter, Output, HostListener, ViewChild, OnInit, OnDestroy, inject } from '@angular/core';
 import { NgForm, FormsModule } from '@angular/forms';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -151,8 +152,13 @@ export class ComponentesModalComponent implements OnInit, OnDestroy {
     { label: 'Líquido', value: 2 }
   ];
 
-  @HostListener('document:keydown.escape')
-  onEscPressed() {
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscPressed(event: KeyboardEvent) {
+    if (hasChildOverlay(event)) return;
+    if (this.banderaMostrarDialogo) {
+      this.banderaMostrarDialogo = false;
+      return;
+    }
     this.intentarCerrar();
   }
 

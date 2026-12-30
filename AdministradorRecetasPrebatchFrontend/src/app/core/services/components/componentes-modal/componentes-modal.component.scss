@@ -280,7 +280,6 @@
   border-radius: 8px !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
   padding: 20px;
-  z-index: 2000 !important;
 }
 ::ng-deep .p-confirm-dialog .p-dialog-content {
   font-size: 16px;
@@ -308,7 +307,6 @@
   background-color: #fff !important;
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-  z-index: 2000 !important;
 }
 ::ng-deep .p-dialog-mask {
   background-color: rgba(0, 0, 0, 0.4) !important;
@@ -330,9 +328,6 @@
   padding: 1rem 2rem;
 }
 
-::ng-deep .p-toast {
-  z-index: 3000 !important;
-}
 ::ng-deep .p-toast-message {
   background-color: #fff !important;
   color: #000 !important;

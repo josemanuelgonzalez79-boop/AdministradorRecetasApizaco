@@ -65,7 +65,7 @@
 
         <label class="form__label">Tipo:</label>
         <div class="form__field">
-          <p-dropdown 
+          <p-dropdown appendTo="body" 
             [options]="types"
             [(ngModel)]="selectedType"
             (onChange)="onTipoChange($event)"
@@ -254,7 +254,7 @@
 
         <label class="newrec__label">Tipo:</label>
         <div class="newrec__field">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             [options]="types"
             [(ngModel)]="nueva.tipo"
             (onChange)="onTipoNuevaChange($event.value)"
@@ -330,4 +330,4 @@
   
 </ng-container>
 <p-toast></p-toast>
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog appendTo="body" maskStyleClass="icap-layer-confirm"></p-confirmDialog>

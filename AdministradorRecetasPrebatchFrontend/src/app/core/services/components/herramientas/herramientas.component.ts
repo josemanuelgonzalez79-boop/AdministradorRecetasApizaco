@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output, OnInit, inject } from '@angular/core';
+import { hasChildOverlay } from '../../dialog-layer';
+import { HostListener, Component, EventEmitter, Input, Output, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { lastValueFrom } from 'rxjs';
@@ -92,6 +93,13 @@ export class HerramientasComponent implements OnInit {
   }
 
   // NUEVO: handlers para abrir/cerrar calendario
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: KeyboardEvent): void {
+    if (!this.visible || this.calendarOpen || hasChildOverlay(event)) return;
+    this.visible = false;
+    this.visibleChange.emit(false);
+  }
+
   onCalendarShow(): void { this.calendarOpen = true; }
   onCalendarHide(): void { this.calendarOpen = false; }
 

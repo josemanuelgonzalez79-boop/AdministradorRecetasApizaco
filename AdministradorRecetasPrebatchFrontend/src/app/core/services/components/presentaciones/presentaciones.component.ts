@@ -1,4 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter, inject } from '@angular/core';
+import { hasChildOverlay } from '../../dialog-layer';
+import { HostListener, Component, OnInit, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
@@ -251,6 +252,16 @@ export class PresentacionesComponent implements OnInit {
   // Cuando el usuario pulsa el botón de limpiar del dropdown
   onClearContenido(n: number): void {
     this.onSelectContenido(n, null);
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: KeyboardEvent): void {
+    if (!this.visible || hasChildOverlay(event)) return;
+    if (this.visibleNueva) {
+      this.visibleNueva = false;
+      return;
+    }
+    this.cerrar();
   }
 
   cerrar() {

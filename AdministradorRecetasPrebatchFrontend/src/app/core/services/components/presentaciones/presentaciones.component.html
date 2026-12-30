@@ -1,10 +1,11 @@
 <p-dialog
   [modal]="true"
   [closable]="true"
-  [dismissableMask]="true"
+  [dismissableMask]="!visibleNueva && !confirmacion.visible"
   [draggable]="false"
   [resizable]="false"
-  [baseZIndex]="6100"
+  
+  [closeOnEscape]="false"
   header="Presentaciones de componentes"
   [style]="{ width: '900px', maxWidth: '95vw' }"
   [breakpoints]="{ '960px': '95vw', '640px': '98vw' }"
@@ -14,7 +15,7 @@
   <!-- Selector superior -->
   <div class="p-fluid grid">
     <div class="col-12">
-      <p-dropdown
+      <p-dropdown appendTo="body"
         id="presentacion"
         name="presentacion"
         [options]="listaPresentaciones"
@@ -99,7 +100,7 @@
     <p-panel header="Contenido" class="mt-3">
       <div class="p-fluid grid formgrid">
         <div class="field col-12 md:col-6">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             id="contenido1"
             name="contenido1"
             [options]="optsContenido(1)"
@@ -115,7 +116,7 @@
         </div>
 
         <div class="field col-12 md:col-6">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             id="contenido2"
             name="contenido2"
             [options]="optsContenido(2)"
@@ -132,7 +133,7 @@
         </div>
 
         <div class="field col-12 md:col-6">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             id="contenido3"
             name="contenido3"
             [options]="optsContenido(3)"
@@ -149,7 +150,7 @@
         </div>
 
         <div class="field col-12 md:col-6">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             id="contenido4"
             name="contenido4"
             [options]="optsContenido(4)"
@@ -166,7 +167,7 @@
         </div>
 
         <div class="field col-12 md:col-6">
-          <p-dropdown
+          <p-dropdown appendTo="body"
             id="contenido5"
             name="contenido5"
             [options]="optsContenido(5)"
@@ -212,11 +213,14 @@
 
   <!-- Nueva Presentacion -->
   <p-dialog
+    appendTo="body"
+    maskStyleClass="icap-layer-editor"
+    [closeOnEscape]="false"
     [(visible)]="visibleNueva"
     header="Nueva presentación"
     [modal]="true"
     [closable]="true"
-    [dismissableMask]="true"
+    [dismissableMask]="!confirmacion.visible"
     [draggable]="false"
     [resizable]="false"
     [style]="{ width: '480px', height: '750px'}" 
@@ -240,7 +244,7 @@
 
       <div class="field col-12">
         <label for="nuevoContenido" class="block mb-2">Contenido</label>
-        <p-dropdown
+        <p-dropdown appendTo="body"
           id="nuevoContenido"
           name="nuevoContenido"
           [options]="comboNuevoContenido"
@@ -265,4 +269,4 @@
 
 
 </p-dialog>
-<p-confirmDialog></p-confirmDialog>
+<p-confirmDialog #confirmacion appendTo="body" maskStyleClass="icap-layer-confirm"></p-confirmDialog>

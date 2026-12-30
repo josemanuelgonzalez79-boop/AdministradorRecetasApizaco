@@ -1,4 +1,6 @@
 <p-confirmDialog
+  #confirmacion
+  maskStyleClass="icap-layer-confirm"
   appendTo="body"
   header="Confirmar eliminación"
   icon="pi pi-exclamation-triangle"
@@ -490,7 +492,8 @@
   [(visible)]="banderaMostrarDialogo"
   [modal]="true"
   [style]="{ width: '480px', height: '700px' }"
-  [baseZIndex]="2000"
+  maskStyleClass="icap-layer-editor"
+  [closeOnEscape]="false"
 >
   <div class="form-grid">
     <div class="form-group">
@@ -510,7 +513,7 @@
 
     <div class="form-group">
       <label for="tipo">Tipo:</label>
-      <p-dropdown
+      <p-dropdown appendTo="body"
         id="tipo"
         name="tipo"
         [options]="tipos"

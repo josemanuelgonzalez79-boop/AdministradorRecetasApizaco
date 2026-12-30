@@ -1,7 +1,6 @@
 :host {
   --z-backdrop: 3000;
   --z-modal: 3001;
-  --z-primeng-overlay: 4000;
 }
 
 .backdrop.proc-backdrop {
@@ -233,11 +232,6 @@
   padding: 0.55rem 0.78rem;
   font-size: 0.8rem;
 }
-:host ::ng-deep .p-datepicker,
-:host ::ng-deep .p-dropdown-panel,
-:host ::ng-deep .p-overlaypanel,
-:host ::ng-deep .p-connected-overlay { z-index: var(--z-primeng-overlay) !important; }
-
 @media (max-width: 1200px) {
   .modal.proc-modal { width: calc(100vw - 24px); height: calc(100dvh - 24px); }
   .modal__footer.filtros { gap: 10px; }
@@ -266,7 +260,6 @@
 :host ::ng-deep .procesos-table .p-paginator .p-dropdown { min-width: 82px; }
 :host ::ng-deep .procesos-table .p-paginator { overflow: visible; }
 :host ::ng-deep .procesos-table .p-paginator .p-dropdown-label { font-variant-numeric: tabular-nums; }
-::ng-deep .p-dropdown-panel { z-index: 8000 !important; }
 
 /* Descarga por folio independiente de la vista previa (doble clic). */
 .col-descarga { width: 108px; min-width: 108px; text-align: center; }

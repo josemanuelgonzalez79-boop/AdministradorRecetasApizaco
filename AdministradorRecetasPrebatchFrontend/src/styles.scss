@@ -10,14 +10,35 @@
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
-/* Overlays PrimeNG: por encima de las ventanas de la aplicación. */
+/* ICAP: contrato de capas (común a los temas claro y oscuro).
+   Los diálogos propios están entre 900 y 3210. PrimeNG renderiza una
+   máscara fija que crea su propio stacking context: elevar únicamente
+   .p-dialog o .p-dropdown-panel no permite superar la máscara padre. */
+:root {
+  --icap-layer-dialog: 4000;
+  --icap-layer-editor: 5000;
+  --icap-layer-overlay: 7000;
+  --icap-layer-confirm: 9000;
+  --icap-layer-toast: 12000;
+}
+
+/* Máscaras completas, incluidos su contenido y la barrera de interacción. */
+.p-dialog-mask { z-index: var(--icap-layer-dialog) !important; }
+.p-dialog-mask.icap-layer-editor { z-index: var(--icap-layer-editor) !important; }
+.p-dialog-mask.icap-layer-confirm { z-index: var(--icap-layer-confirm) !important; }
+app-usuarios .confirm-backdrop { z-index: var(--icap-layer-confirm) !important; }
+
+/* Dropdown de PrimeNG 17 usa un contenedor .p-overlay (no solo el panel).
+   Calendarios táctiles tienen una máscara propia que debe quedar debajo. */
+.p-overlay,
+.p-connected-overlay,
 .p-dropdown-panel,
 .p-multiselect-panel,
-.p-calendar .p-datepicker,
-.p-datepicker,
+.p-datepicker:not(.p-datepicker-inline),
 .p-overlaypanel,
-.p-autocomplete-panel { z-index: 7000 !important; }
-.p-toast { z-index: 12000 !important; }
+.p-autocomplete-panel { z-index: var(--icap-layer-overlay) !important; }
+.p-datepicker-mask { z-index: calc(var(--icap-layer-overlay) - 1) !important; }
+.p-toast { z-index: var(--icap-layer-toast) !important; }
 
 /* ========================================================================
    ICAP | DISEÑO COHERENTE DE MODALES — V2

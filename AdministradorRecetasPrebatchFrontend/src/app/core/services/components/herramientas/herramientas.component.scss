@@ -32,8 +32,3 @@
   legend { padding: 0 6px; color: #374151; font-weight: 600; }
 }
 .block--off { opacity: .5; }
-/* Elevar el panel del calendar por encima del p-dialog */
-.p-datepicker { z-index: 1203 !important; }
-.p-datepicker-mask { z-index: 1202 !important; }
-
-.caducidad-panel { z-index: 1203 !important; }

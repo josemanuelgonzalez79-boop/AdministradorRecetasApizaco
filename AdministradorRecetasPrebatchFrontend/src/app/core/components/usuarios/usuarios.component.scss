@@ -365,7 +365,6 @@ input[disabled] {
   &:hover { background: #f3f4f6; }
 }
 
-:host ::ng-deep .p-toast { z-index: 7000 !important; }
 
 /* Las variables del host deben resolverse en el mismo ámbito que el tema local. */
 :host-context(.icap-dark) {
